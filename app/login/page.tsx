@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { supabase } from "../../lib/supabase";
+import { auth } from "../../lib/firebase";
+import { signInWithEmailAndPassword, } from "firebase/auth";
 import { translations } from "../translations";
 
 export default function LoginPage() {
@@ -50,21 +51,28 @@ export default function LoginPage() {
 
     setMessage("");
 
-    const { error } =
-      await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
+    try {
 
-    if (error) {
+  await signInWithEmailAndPassword(
+    auth,
+    email,
+    password
+  );
 
-      setMessage(error.message);
+  setMessage(
+    t.loginCorrecto
+  );
 
-      setLoading(false);
+  router.push("/app");
 
-      return;
+} catch (error: any) {
 
-    }
+  setMessage(
+    error?.message ||
+    t.errorGeneral
+  );
+
+}
 
     setMessage(
   t.loginCorrecto

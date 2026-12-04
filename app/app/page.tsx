@@ -4,7 +4,18 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { translations } from "../translations";
 import { getLanguage } from "../../lib/language";
-import { supabase } from "../../lib/supabase";
+import { auth, db } from "../../lib/firebase";
+
+import {
+  doc,
+  getDoc,
+} from "firebase/firestore";
+
+import {
+  signOut,
+  onAuthStateChanged,
+} from "firebase/auth";
+
 import Gratis from "../components/Gratis";
 import Basico from "../components/Basico";
 import Profesional from "../components/Profesional";
@@ -24,41 +35,53 @@ export default function AppPage() {
   }, []);
 
   async function obtenerUsuario() {
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
 
-  if (!user) {
-  window.location.href = "/login";
-  return;
-}
+  onAuthStateChanged(
+    auth,
+    async (user) => {
 
-  setUser(user);
+      if (!user) {
+        window.location.href = "/login";
+        return;
+      }
 
-  const { data: profile, error } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("email", user.email)
-    .single();
+      setUser(user);
 
-  if (profile) {
-    setPlan(profile.plan || "Gratis");
+      const docRef = doc(
+        db,
+        "usuarios",
+        user.uid
+      );
 
-    setPublicacionesRestantes(
-      profile.publicaciones_restantes || 0
-    );
-  }
+      const docSnap =
+        await getDoc(docRef);
 
-  if (error) {
-    console.log(error);
-  }
+      if (docSnap.exists()) {
+
+        const data =
+          docSnap.data();
+
+        setPlan(
+          data.plan || "free"
+        );
+
+        setPublicacionesRestantes(
+          data.publicacionesRestantes || 0
+        );
+      }
+
+    }
+  );
 }
 
   async function cerrarSesion() {
-    await supabase.auth.signOut();
-    localStorage.clear();
-    window.location.href = "/";
-  }
+
+  await signOut(auth);
+
+  localStorage.clear();
+
+  window.location.href = "/";
+}
 
   const t =
     translations[language as keyof typeof translations];

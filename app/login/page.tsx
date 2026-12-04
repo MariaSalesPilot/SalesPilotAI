@@ -132,7 +132,16 @@ export default function LoginPage() {
           </button>
 
         </form>
+          <div className="mt-6 text-center">
 
+            <button
+              onClick={() => window.location.href = "/"}
+              className="bg-slate-700 hover:bg-slate-600 px-6 py-3 rounded-lg font-semibold"
+            >
+              {t.volverInicio}
+            </button>
+
+          </div>
         {message && (
 
           <p className="mt-4 text-center">

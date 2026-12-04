@@ -5,6 +5,9 @@ import Image from "next/image";
 import { translations } from "../translations";
 import { getLanguage } from "../../lib/language";
 import { supabase } from "../../lib/supabase";
+import Gratis from "../components/Gratis";
+import Basico from "../components/Basico";
+import Profesional from "../components/Profesional";
 
 export default function AppPage() {
   const [language, setLanguage] = useState("es");
@@ -25,7 +28,10 @@ export default function AppPage() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) return;
+  if (!user) {
+  window.location.href = "/login";
+  return;
+}
 
   setUser(user);
 
@@ -149,97 +155,51 @@ export default function AppPage() {
         </p>
 
         {/* Perfil */}
-        <div className="bg-slate-900 border border-red-500 rounded-2xl p-6 mt-8 mb-8 max-w-3xl mx-auto">
+        <h2 className="text-2xl font-bold mb-6">
+          
+        </h2>
+        <h2 className="text-2xl font-bold mb-6">
+          👋 {t.bienvenida}
+        </h2>
 
-          <h2 className="text-2xl font-bold mb-4">
-            {t.dashboardTitle1}
-          </h2>
+        <div className="space-y-4">
 
-          <p className="text-slate-300">
-            {user?.email}
-          </p>
-
-          <p className="mt-4">
-          <strong>{t.miPlan}:</strong> {plan}
+          <div>
+            <p className="text-slate-400 text-sm">
+              {t.miPlan}
             </p>
 
-          <p>
-          <strong>{t.publicacionesRestantes}:</strong> {publicacionesRestantes}
-          </p>
-
-        </div>
-
-        {/* Módulos */}
-        <div className="grid md:grid-cols-2 gap-4 mt-8">
-
-          <div
-            onClick={() =>
-              (window.location.href = "/generador")
-            }
-            className="bg-slate-900 border border-red-500 rounded-2xl p-6 text-center cursor-pointer hover:bg-slate-800"
-          >
-            <h3 className="text-lg font-bold">
-              📢 {t.contenido}
-            </h3>
-
-            <p className="text-sm text-slate-400 mt-2">
-              {t.contenidoDesc}
+            <p className="text-xl font-bold text-cyan-400">
+              {plan || t.planGratis}
             </p>
           </div>
 
-          <div
-          onClick={() => {
-            if (
-              planUsuario === "basic" ||
-              planUsuario === "professional"
-            ) {
-              window.location.href = "/campanas";
-            } else {
-              window.location.href = "/planes";
-            }
-          }}
-          className="bg-slate-900 border border-red-500 rounded-2xl p-6 text-center cursor-pointer hover:bg-slate-800"
-        >
-          <h3 className="text-lg font-bold">
-            {planUsuario === "basic" ||
-            planUsuario === "professional"
-              ? "🚀"
-              : "🔒"}{" "}
-            {t.campanas}
-          </h3>
+          <div>
+            <p className="text-slate-400 text-sm">
+              {t.publicacionesRestantes}
+            </p>
 
-          <p className="text-sm text-slate-400 mt-2">
-            {planUsuario === "basic" ||
-            planUsuario === "professional"
-              ? t.campanasDesc
-              : t.campanasBloqueado}
-          </p>
-        </div>
-
-          <div
-            onClick={() => {
-              if (planUsuario === "professional") {
-                window.location.href = "/calendario";
-              } else {
-                window.location.href = "/planes";
-              }
-            }}
-            className="bg-slate-900 border border-red-500 rounded-2xl p-6 text-center cursor-pointer hover:bg-slate-800"
-          >
-            <h3 className="text-lg font-bold">
-              {planUsuario === "professional"
-                ? "📅"
-                : "🔒"}{" "}
-              {t.calendario}
-            </h3>
-
-            <p className="text-sm text-slate-400 mt-2">
-              {planUsuario === "professional"
-                ? t.calendarioDesc: t.calendarioBloqueado}
+            <p className="text-xl font-bold">
+              {publicacionesRestantes}
             </p>
           </div>
 
         </div>
+
+          {/* Dashboards por Plan */}
+          {planUsuario === "free" && (
+            <Gratis />
+          )}
+
+          {planUsuario === "basic" && (
+            <Basico />
+          )}
+
+          {planUsuario === "professional" && (
+            <Profesional />
+          )}
+
+      
 
       </div>
     </main>

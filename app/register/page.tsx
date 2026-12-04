@@ -1,7 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { supabase } from "../../lib/supabase";
+import { auth, db } from "../../lib/firebase";
+
+import {
+  createUserWithEmailAndPassword,
+} from "firebase/auth";
+
+import {
+  doc,
+  setDoc,
+} from "firebase/firestore";
 import { translations } from "../translations";
 
 export default function RegisterPage() {
@@ -47,58 +56,64 @@ const [plan, setPlan] =
     setMessage("");
 
     try {
-      const {
-        data,
-        error,
-      } = await supabase.auth.signUp({
-        email,
-        password,
-      });
+      const userCredential =
+  await createUserWithEmailAndPassword(
+    auth,
+    email,
+    password
+  );
 
-      if (error) {
-        setMessage(error.message);
+const user =
+  userCredential.user;
 
-        setLoading(false);
+      
+      if (user) {
 
-        return;
-      }
+  await setDoc(
+    doc(db, "usuarios", user.uid),
+    {
+      uid: user.uid,
+      nombre,
+      email,
+      plan,
+      publicacionesRestantes:
+        plan === "free"
+          ? 1
+          : plan === "basic"
+          ? 10
+          : 15,
 
-      if (data.user) {
-  await supabase
-    .from("profiles")
-    .insert([
-      {
-        id: data.user.id,
-        email,
-        nombre,
-        plan,
-        publicaciones_restantes:
-          plan === "free"
-            ? 1
-            : plan === "basic"
-            ? 10
-            : plan === "professional"
-            ? 30
-            : 9999,
-      },
-    ]);
+      videosRestantes:
+        plan === "professional"
+          ? 5
+          : 0,
+
+      createdAt:
+        new Date().toISOString(),
+    }
+  );
 
         setMessage(
-        t.registroPendienteConfirmacion
-      );
+  t.registroPendienteConfirmacion
+);
+
+    setTimeout(() => {
+      window.location.href = "/login";
+    }, 3000);
 
       setNombre("");
       setEmail("");
       setPassword("");
 
 }
-    } catch {
-      setMessage(
-        t.errorGeneral
-      );
-    } finally {
-      setLoading(false);
-    }
+    } catch (error: any) {
+
+  setMessage(
+    error?.message ||
+    t.errorGeneral
+  );
+
+}
   };
 
   return (
@@ -200,7 +215,16 @@ const [plan, setPlan] =
           </button>
 
         </form>
+        <div className="mt-6 text-center">
 
+          <button
+            onClick={() => window.location.href = "/"}
+            className="bg-slate-700 hover:bg-slate-600 px-6 py-3 rounded-lg font-semibold"
+          >
+            {t.volverInicio}
+          </button>
+
+        </div>
         {message && (
           <p className="mt-4 text-center">
             {message}

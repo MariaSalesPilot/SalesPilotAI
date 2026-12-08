@@ -129,7 +129,19 @@ export default function PlanesPage() {
         </div>
 
       </div>
+      
+          <div className="text-center mt-10">
 
+            <button
+              onClick={() =>
+                window.location.href = "/app"
+              }
+              className="bg-cyan-600 hover:bg-cyan-700 px-6 py-3 rounded-xl font-semibold"
+            >
+              {t.volverCuenta}
+            </button>
+
+          </div>
     </main>
   );
 }

@@ -19,10 +19,18 @@ export default function Basico() {
     ];
 
   return (
+
     <div className="grid md:grid-cols-2 gap-4 mt-8">
 
-      <div className="bg-slate-900 border border-cyan-500 rounded-2xl p-6 text-center">
+      {/* GENERADOR */}
 
+      <div
+        onClick={() =>
+          (window.location.href =
+            "/generador")
+        }
+        className="bg-slate-900 border border-cyan-500 rounded-2xl p-6 text-center cursor-pointer hover:bg-slate-800"
+      >
         <h3 className="text-lg font-bold">
           📢 {t.dashboardBasicoGenerador}
         </h3>
@@ -30,11 +38,17 @@ export default function Basico() {
         <p className="text-sm text-slate-400 mt-2">
           {t.dashboardBasicoGeneradorDesc}
         </p>
-
       </div>
 
-      <div className="bg-slate-900 border border-cyan-500 rounded-2xl p-6 text-center">
+      {/* CAMPAÑAS */}
 
+      <div
+        onClick={() =>
+          (window.location.href =
+            "/campanas")
+        }
+        className="bg-slate-900 border border-cyan-500 rounded-2xl p-6 text-center cursor-pointer hover:bg-slate-800"
+      >
         <h3 className="text-lg font-bold">
           🚀 {t.dashboardBasicoCampanas}
         </h3>
@@ -42,11 +56,17 @@ export default function Basico() {
         <p className="text-sm text-slate-400 mt-2">
           {t.dashboardBasicoCampanasDesc}
         </p>
-
       </div>
 
-      <div className="bg-slate-900 border border-slate-700 rounded-2xl p-6 text-center">
+      {/* VIDEOS BLOQUEADOS */}
 
+      <div
+        onClick={() =>
+          (window.location.href =
+            "/planes")
+        }
+        className="bg-slate-900 border border-slate-700 rounded-2xl p-6 text-center cursor-pointer hover:bg-slate-800"
+      >
         <h3 className="text-lg font-bold">
           🔒 {t.dashboardBasicoVideos}
         </h3>
@@ -54,11 +74,17 @@ export default function Basico() {
         <p className="text-sm text-slate-400 mt-2">
           {t.dashboardBasicoVideosDesc}
         </p>
-
       </div>
 
-      <div className="bg-slate-900 border border-slate-700 rounded-2xl p-6 text-center">
+      {/* CALENDARIO BLOQUEADO */}
 
+      <div
+        onClick={() =>
+          (window.location.href =
+            "/planes")
+        }
+        className="bg-slate-900 border border-slate-700 rounded-2xl p-6 text-center cursor-pointer hover:bg-slate-800"
+      >
         <h3 className="text-lg font-bold">
           🔒 {t.dashboardBasicoCalendario}
         </h3>
@@ -66,7 +92,6 @@ export default function Basico() {
         <p className="text-sm text-slate-400 mt-2">
           {t.dashboardBasicoCalendarioDesc}
         </p>
-
       </div>
 
     </div>

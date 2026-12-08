@@ -5,6 +5,7 @@ import { translations } from "../translations";
 import { getLanguage } from "../../lib/language";
 
 export default function Gratis() {
+
   const [language, setLanguage] =
     useState("es");
 
@@ -18,10 +19,18 @@ export default function Gratis() {
     ];
 
   return (
+
     <div className="grid md:grid-cols-2 gap-4 mt-8">
 
-      <div className="bg-slate-900 border border-cyan-500 rounded-2xl p-6 text-center">
+      {/* GENERADOR */}
 
+      <div
+        onClick={() =>
+          (window.location.href =
+            "/generador")
+        }
+        className="bg-slate-900 border border-cyan-500 rounded-2xl p-6 text-center cursor-pointer hover:bg-slate-800"
+      >
         <h3 className="text-lg font-bold">
           📢 {t.dashboardGratisGenerador}
         </h3>
@@ -29,11 +38,17 @@ export default function Gratis() {
         <p className="text-sm text-slate-400 mt-2">
           {t.dashboardGratisGeneradorDesc}
         </p>
-
       </div>
 
-      <div className="bg-slate-900 border border-cyan-500 rounded-2xl p-6 text-center">
+      {/* VIDEOS */}
 
+      <div
+        onClick={() =>
+          (window.location.href =
+            "/videos")
+        }
+        className="bg-slate-900 border border-cyan-500 rounded-2xl p-6 text-center cursor-pointer hover:bg-slate-800"
+      >
         <h3 className="text-lg font-bold">
           🎬 {t.dashboardGratisVideo}
         </h3>
@@ -41,11 +56,17 @@ export default function Gratis() {
         <p className="text-sm text-slate-400 mt-2">
           {t.dashboardGratisVideoDesc}
         </p>
-
       </div>
 
-      <div className="bg-slate-900 border border-slate-700 rounded-2xl p-6 text-center">
+      {/* CAMPAÑAS BLOQUEADAS */}
 
+      <div
+        onClick={() =>
+          (window.location.href =
+            "/planes")
+        }
+        className="bg-slate-900 border border-slate-700 rounded-2xl p-6 text-center cursor-pointer hover:bg-slate-800"
+      >
         <h3 className="text-lg font-bold">
           🔒 {t.dashboardGratisCampanas}
         </h3>
@@ -53,11 +74,17 @@ export default function Gratis() {
         <p className="text-sm text-slate-400 mt-2">
           {t.dashboardGratisCampanasDesc}
         </p>
-
       </div>
 
-      <div className="bg-slate-900 border border-slate-700 rounded-2xl p-6 text-center">
+      {/* CALENDARIO BLOQUEADO */}
 
+      <div
+        onClick={() =>
+          (window.location.href =
+            "/planes")
+        }
+        className="bg-slate-900 border border-slate-700 rounded-2xl p-6 text-center cursor-pointer hover:bg-slate-800"
+      >
         <h3 className="text-lg font-bold">
           🔒 {t.dashboardGratisCalendario}
         </h3>
@@ -65,7 +92,6 @@ export default function Gratis() {
         <p className="text-sm text-slate-400 mt-2">
           {t.dashboardGratisCalendarioDesc}
         </p>
-
       </div>
 
     </div>

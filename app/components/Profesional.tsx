@@ -19,10 +19,18 @@ export default function Profesional() {
     ];
 
   return (
+
     <div className="grid md:grid-cols-2 gap-4 mt-8">
 
-      <div className="bg-slate-900 border border-cyan-500 rounded-2xl p-6 text-center">
+      {/* GENERADOR */}
 
+      <div
+        onClick={() =>
+          (window.location.href =
+            "/generador")
+        }
+        className="bg-slate-900 border border-cyan-500 rounded-2xl p-6 text-center cursor-pointer hover:bg-slate-800"
+      >
         <h3 className="text-lg font-bold">
           📢 {t.dashboardProfesionalGenerador}
         </h3>
@@ -30,11 +38,17 @@ export default function Profesional() {
         <p className="text-sm text-slate-400 mt-2">
           {t.dashboardProfesionalGeneradorDesc}
         </p>
-
       </div>
 
-      <div className="bg-slate-900 border border-cyan-500 rounded-2xl p-6 text-center">
+      {/* CAMPAÑAS */}
 
+      <div
+        onClick={() =>
+          (window.location.href =
+            "/campanas")
+        }
+        className="bg-slate-900 border border-cyan-500 rounded-2xl p-6 text-center cursor-pointer hover:bg-slate-800"
+      >
         <h3 className="text-lg font-bold">
           🚀 {t.dashboardProfesionalCampanas}
         </h3>
@@ -42,11 +56,17 @@ export default function Profesional() {
         <p className="text-sm text-slate-400 mt-2">
           {t.dashboardProfesionalCampanasDesc}
         </p>
-
       </div>
 
-      <div className="bg-slate-900 border border-cyan-500 rounded-2xl p-6 text-center">
+      {/* VIDEOS */}
 
+      <div
+        onClick={() =>
+          (window.location.href =
+            "/videos")
+        }
+        className="bg-slate-900 border border-cyan-500 rounded-2xl p-6 text-center cursor-pointer hover:bg-slate-800"
+      >
         <h3 className="text-lg font-bold">
           🎬 {t.dashboardProfesionalVideos}
         </h3>
@@ -54,11 +74,17 @@ export default function Profesional() {
         <p className="text-sm text-slate-400 mt-2">
           {t.dashboardProfesionalVideosDesc}
         </p>
-
       </div>
 
-      <div className="bg-slate-900 border border-cyan-500 rounded-2xl p-6 text-center">
+      {/* CALENDARIO */}
 
+      <div
+        onClick={() =>
+          (window.location.href =
+            "/calendario")
+        }
+        className="bg-slate-900 border border-cyan-500 rounded-2xl p-6 text-center cursor-pointer hover:bg-slate-800"
+      >
         <h3 className="text-lg font-bold">
           📅 {t.dashboardProfesionalCalendario}
         </h3>
@@ -66,7 +92,6 @@ export default function Profesional() {
         <p className="text-sm text-slate-400 mt-2">
           {t.dashboardProfesionalCalendarioDesc}
         </p>
-
       </div>
 
     </div>

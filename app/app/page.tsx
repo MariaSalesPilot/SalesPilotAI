@@ -25,6 +25,7 @@ export default function AppPage() {
   const [plan, setPlan] = useState("");
   const [publicacionesRestantes, setPublicacionesRestantes] = useState(0);
   const [user, setUser] = useState<any>(null);
+  const [nombre, setNombre] = useState("");
   const [openUserMenu, setOpenUserMenu] = useState(false);
 
   const planUsuario = plan || "free";
@@ -60,6 +61,8 @@ export default function AppPage() {
 
         const data =
           docSnap.data();
+        
+          setNombre(data.nombre || "");
 
         setPlan(
           data.plan || "free"
@@ -182,7 +185,7 @@ export default function AppPage() {
           
         </h2>
         <h2 className="text-2xl font-bold mb-6">
-          👋 {t.bienvenida}
+          👋 {t.bienvenida} {nombre}
         </h2>
 
         <div className="space-y-4">
@@ -193,7 +196,9 @@ export default function AppPage() {
             </p>
 
             <p className="text-xl font-bold text-cyan-400">
-              {plan || t.planGratis}
+              {plan === "free" && t.planGratisDashboard}
+              {plan === "basic" && t.planBasicoDashboard}
+              {plan === "professional" &&  t.planProfesionalDashboard}
             </p>
           </div>
 

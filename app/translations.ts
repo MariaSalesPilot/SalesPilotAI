@@ -328,6 +328,12 @@ dashboardProfesionalVideos: "Videos IA",
 dashboardProfesionalVideosDesc: "Disponible en tu plan.",
 dashboardProfesionalCalendario: "Calendario Inteligente",
 dashboardProfesionalCalendarioDesc: "Disponible en tu plan.",
+
+planGratisDashboard: "🆓 Gratis",
+planBasicoDashboard: "💼 Básico",
+planProfesionalDashboard: "🚀 Profesional",
+
+      volverCuenta: "Volver a mi cuenta",
       
       volverInicio: "← Volver al inicio",
       
@@ -651,6 +657,12 @@ dashboardProfesionalVideosDesc: "In Ihrem Tarif verfügbar.",
 dashboardProfesionalCalendario: "Intelligenter Kalender",
 dashboardProfesionalCalendarioDesc: "In Ihrem Tarif verfügbar.",
 
+planGratisDashboard: "🆓 Kostenlos",
+planBasicoDashboard: "💼 Basis",
+planProfesionalDashboard: "🚀 Professional",
+
+    volverCuenta: "Zurück zu meinem Konto",
+
       volverInicio: "← Zur Startseite",
     
   },
@@ -970,6 +982,11 @@ dashboardProfesionalVideosDesc: "Available in your plan.",
 dashboardProfesionalCalendario: "Smart Calendar",
 dashboardProfesionalCalendarioDesc: "Available in your plan.",
 
+planGratisDashboard: "🆓 Free",
+planBasicoDashboard: "💼 Basic",
+planProfesionalDashboard: "🚀 Professional",
+
+    volverCuenta: "Back to my account",
 
       volverInicio: "← Back to Home",
   },

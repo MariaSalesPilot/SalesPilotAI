@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { translations } from "./translations";
 import { getLanguage } from "../lib/language";
-import { supabase } from "../lib/supabase";
+import { auth } from "../lib/firebase";
+import { signOut } from "firebase/auth";
 
 export default function Home() { 
     const [empresa, setEmpresa] = useState("");
@@ -101,7 +102,7 @@ return (
 
       <button
         onClick={async () => {
-          await supabase.auth.signOut();
+          await signOut(auth);
           localStorage.clear();
           window.location.href = "/app";
         }}

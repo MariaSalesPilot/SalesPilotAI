@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { translations } from "../translations";
+import { auth, db } from "../../lib/firebase";
+import { onAuthStateChanged,} from "firebase/auth";
+import { doc, getDoc,} from "firebase/firestore";
 import { getLanguage } from "../../lib/language";
 
 export default function Videos() {
@@ -11,18 +14,43 @@ export default function Videos() {
   const [duracion, setDuracion] = useState("");
   const [imagenes, setImagenes] = useState<FileList | null>(null);
   const [language, setLanguage] = useState("es");
+  const [plan, setPlan] = useState("");
 
-    useEffect(() => {
-      setLanguage(getLanguage());
-    }, []);
+ useEffect(() => { setLanguage( getLanguage() );
 
-    const t =
-      translations[language as keyof typeof translations];
-      const generarVideo = async () => {
+  onAuthStateChanged(
+    auth,
+    async (user) => {
 
-  const response = await fetch(
-    "/api/generar-video",
-    {
+      if (!user) { window.location.href = "/login";
+        return;}
+
+      const docRef = doc( db, "usuarios", user.uid);
+      const docSnap = await getDoc(docRef);
+
+      if (docSnap.exists()) {
+
+        const data = docSnap.data();
+
+        setPlan( data.plan || "");
+
+        if ( data.plan !== "professional") {
+
+          window.location.href = "/planes";
+          return;
+        }
+      }
+
+    }
+  );
+
+}, []);
+
+    const t = translations[language as keyof typeof translations];
+    const generarVideo = async () => {
+    const response = await fetch("/api/generar-video",
+    
+      {
       method: "POST",
       headers: {
         "Content-Type":
@@ -35,20 +63,18 @@ export default function Videos() {
         cantidadImagenes:
           imagenes?.length || 0,
       }),
-    }
-  );
+      }
+    );
 
-  const data =
-    await response.json();
+  const data = await response.json();
 
-  localStorage.setItem(
-    "videoData",
-    JSON.stringify(data)
-  );
+    localStorage.setItem(
+      "videoData",
+      JSON.stringify(data)
+      );
 
-  window.location.href =
-    "/propuesta-video";
-};
+      window.location.href = "/propuesta-video";
+    };
 
   return (
     <main className="min-h-screen bg-slate-950 text-white p-8">

@@ -3,14 +3,49 @@
 import { useEffect, useState } from "react";
 import { translations } from "../translations";
 import { getLanguage } from "../../lib/language";
+import { auth, db } from "../../lib/firebase";
+import { onAuthStateChanged,} from "firebase/auth";
+import { doc, getDoc, } from "firebase/firestore";
+
 
 export default function Calendario() {
   const [negocio, setNegocio] = useState("");
   const [language, setLanguage] = useState("es");
+  const [plan, setPlan] = useState("");
 
   useEffect(() => {
-    setLanguage(getLanguage());
-  }, []);
+
+  setLanguage( getLanguage());
+
+  onAuthStateChanged( 
+    
+    auth,
+    async (user) => {
+
+      if (!user) { window.location.href = "/login";
+        return;
+      }
+
+      const docRef = doc(db, "usuarios", user.uid);
+      const docSnap = await getDoc(docRef);
+
+      if (docSnap.exists()) {
+        const data = docSnap.data();
+        setPlan( data.plan || "");
+
+        if ( data.plan !== "professional")
+        {
+          
+          window.location.href = "/planes";
+
+          return;
+        }
+      }
+
+    }
+  );
+
+}, []);
 
   const t =
     translations[language as keyof typeof translations];

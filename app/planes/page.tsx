@@ -130,18 +130,27 @@ export default function PlanesPage() {
 
       </div>
       
-          <div className="text-center mt-10">
+          <div className="flex justify-center gap-4 mt-10">
 
-            <button
-              onClick={() =>
-                window.location.href = "/app"
-              }
-              className="bg-cyan-600 hover:bg-cyan-700 px-6 py-3 rounded-xl font-semibold"
-            >
-              {t.volverCuenta}
-            </button>
+          <button
+            onClick={() =>
+              window.location.href = "/app"
+            }
+            className="bg-cyan-600 hover:bg-cyan-700 px-6 py-3 rounded-xl font-semibold"
+          >
+            {t.volverCuenta}
+          </button>
 
-          </div>
+          <button
+            onClick={() =>
+              window.location.href = "/"
+            }
+            className="bg-slate-700 hover:bg-slate-600 px-6 py-3 rounded-xl font-semibold"
+          >
+            {t.volverInicio}
+          </button>
+
+        </div>
     </main>
   );
 }

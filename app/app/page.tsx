@@ -24,6 +24,7 @@ export default function AppPage() {
   const [language, setLanguage] = useState("es");
   const [plan, setPlan] = useState("");
   const [publicacionesRestantes, setPublicacionesRestantes] = useState(0);
+  const [ videosRestantes, setVideosRestantes] = useState(0);
   const [user, setUser] = useState<any>(null);
   const [nombre, setNombre] = useState("");
   const [openUserMenu, setOpenUserMenu] = useState(false);
@@ -70,6 +71,9 @@ export default function AppPage() {
 
         setPublicacionesRestantes(
           data.publicacionesRestantes || 0
+        );
+        setVideosRestantes(
+          data.videosRestantes || 0
         );
       }
 
@@ -206,6 +210,17 @@ export default function AppPage() {
             <p className="text-slate-400 text-sm">
               {t.publicacionesRestantes}
             </p>
+            <div>
+
+              <p className="text-slate-400 text-sm">
+                {t.videosRestantesDashboard}
+              </p>
+
+              <p className="text-xl font-bold">
+                {videosRestantes}
+              </p>
+
+            </div>
 
             <p className="text-xl font-bold">
               {publicacionesRestantes}

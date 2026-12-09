@@ -136,7 +136,7 @@ return (
     <div className="grid grid-cols-2 gap-4 mt-8">
 
   <div
-  onClick={() => window.location.href = "/generador"} 
+  onClick={() => window.location.href = "/planes"} 
   className="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center cursor-pointer hover:border-blue-500 transition"
 >
   <h3 className="text-lg font-bold">
@@ -149,7 +149,7 @@ return (
 </div>
 
   <div 
-  onClick={() => window.location.href = "/campanas"}
+  onClick={() => window.location.href = "/planes"}
   className="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center cursor-pointer hover:border-blue-500 hover:bg-slate-800 transition">
     <h3 className="text-lg font-semibold text-white">
   🚀 {t.campanas}
@@ -161,7 +161,7 @@ return (
   </div>
 
   <div
-  onClick={() => window.location.href = "/videos"}
+  onClick={() => window.location.href = "/planes"}
   className="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center cursor-pointer hover:bg-slate-800 hover:border-blue-500 transition"
 >
 
@@ -175,7 +175,7 @@ return (
 
 </div>
 <div
-  onClick={() => window.location.href = "/calendario"}
+  onClick={() => window.location.href = "/planes"}
   className="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center cursor-pointer hover:bg-slate-800 hover:border-blue-500 transition">
     <h3 className="text-lg font-semibold text-white">
   📅 {t.calendario}

@@ -171,7 +171,7 @@ const t =
           onClick={() => window.location.href = "/app"}
           className="bg-slate-800 hover:bg-slate-700 px-6 py-3 rounded-xl font-semibold"
           >
-           {t.volverInicio}
+           {t.volverCuenta}
             </button>
 
         </div>

@@ -200,13 +200,13 @@ return (
 
     {/* GRATIS */}
 
-    <div className="bg-slate-900 rounded-2xl p-5 border border-slate-700">
+    <div className="bg-slate-900 rounded-2xl p-5 border border-violet-500 flex flex-col h-full">
 
       <h3 className="text-2xl font-bold">
-        🆓 {t.planGratis}
+        🎁 {t.planGratis}
       </h3>
        
-      <p className="text-slate-300 text-2xl font-bold my-4">
+      <p className="text-violet-400 text-2xl font-bold my-4">
         {t.precioGratis}
       </p>
 
@@ -216,20 +216,41 @@ return (
         <li>{t.gratisLinea3}</li>
         <li>{t.gratisLinea4}</li>
       </ul>
-      <div className="mt-4 text-xs text-yellow-300 space-y-2">
-        <p>
-          {t.gratisNota1}
-        </p>
-        <p>
-          {t.gratisNota2}
-        </p>
+      {/* Información del plan gratuito */}
 
-      </div>
+          <div className="mt-5 rounded-xl border border-violet-500/40 bg-violet-500/10 p-4">
+
+            <div className="space-y-3">
+
+              <p className="text-sm leading-relaxed text-violet-200">
+                🎁 {t.gratisNota1}
+              </p>
+
+              <div className="border-t border-violet-500/30"></div>
+
+              <p className="text-xs leading-relaxed text-slate-300">
+                ℹ️ {t.gratisNota2}
+              </p>
+
+            </div>
+            
+            <div className="mt-auto pt-6">
+              <button
+                type="button"
+                onClick={() => {
+                  window.location.href = "/register?plan=free";
+                }}
+                className="w-full bg-violet-600 hover:bg-violet-700 text-white py-3 rounded-xl font-semibold transition"
+              >
+                {t.planGratisTitulo}
+              </button>
+            </div>
+          </div>
     </div>
 
     {/* BÁSICO */}
 
-    <div className="bg-slate-900 rounded-2xl p-5 border border-cyan-500">
+    <div className="bg-slate-900 rounded-2xl p-5 border border-cyan-500 flex flex-col h-full">
 
       <h3 className="text-2xl font-bold">
         💼 {t.planBasico}
@@ -245,12 +266,22 @@ return (
         <li>{t.basicoLinea3}</li>
         <li>{t.basicoLinea4}</li>
       </ul>
-
+      <div className="mt-auto pt-6">
+        <button
+          type="button"
+          onClick={() => {
+            window.location.href = "/register?plan=basic";
+          }}
+          className="w-full bg-cyan-600 hover:bg-cyan-700 text-white py-3 rounded-xl font-semibold transition"
+        >
+          {t.planBasicoTitulo}
+        </button>
+      </div>
     </div>
 
     {/* PROFESIONAL */}
 
-    <div className="bg-slate-900 rounded-2xl p-5 border border-green-500">
+    <div className="bg-slate-900 rounded-2xl p-5 border border-green-500 flex flex-col h-full">
 
       <h3 className="text-2xl font-bold">
         🚀 {t.planProfesional}
@@ -266,7 +297,17 @@ return (
         <li>{t.profesionalLinea3}</li>
         <li>{t.profesionalLinea4}</li>
       </ul>
-
+        <div className="mt-auto pt-6">
+          <button
+            type="button"
+            onClick={() => {
+              window.location.href = "/register?plan=professional";
+            }}
+            className="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-xl font-semibold transition"
+          >
+            {t.planProfesionalTitulo}
+          </button>
+        </div>
     </div>
 
   </div>

@@ -72,10 +72,10 @@ export default function PropuestaCalendario() {
 
         <div className="mt-8 flex justify-center">
           <button
-            onClick={() => (window.location.href = "/")}
+            onClick={() => (window.location.href = "/app")}
             className="bg-blue-600 hover:bg-blue-700 px-6 py-3 rounded-xl font-semibold"
           >
-            {t.volverInicio}
+            {t.volverCuenta}
           </button>
         </div>
 

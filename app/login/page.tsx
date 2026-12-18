@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { auth } from "../../lib/firebase";
-import { signInWithEmailAndPassword, } from "firebase/auth";
+import {signInWithEmailAndPassword, signOut, reload,} from "firebase/auth";
 import { translations } from "../translations";
 
 export default function LoginPage() {
@@ -41,48 +41,55 @@ export default function LoginPage() {
       language as keyof typeof translations
     ];
 
-  const handleLogin = async (
-    e: React.FormEvent
-  ) => {
+ const handleLogin = async (
+  e: React.FormEvent
+) => {
+  e.preventDefault();
 
-    e.preventDefault();
+  setLoading(true);
+  setMessage("");
 
-    setLoading(true);
+  try {
+    const userCredential =
+      await signInWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
 
-    setMessage("");
+    const user = userCredential.user;
 
-    try {
+    // Actualizar el estado de verificación
+    await reload(user);
 
-  await signInWithEmailAndPassword(
-    auth,
-    email,
-    password
-  );
+    // Impedir el acceso si no verificó su correo
+    if (!user.emailVerified) {
+      await signOut(auth);
 
-  setMessage(
-    t.loginCorrecto
-  );
+      setMessage(
+        t.correoNoVerificado
+      );
 
-  router.push("/app");
+      return;
+    }
 
-} catch (error: any) {
-
-  setMessage(
-    error?.message ||
-    t.errorGeneral
-  );
-
-}
-
+    // Permitir el acceso al usuario verificado
     setMessage(
-  t.loginCorrecto
-);
+      t.loginCorrecto
+    );
 
     router.push("/app");
 
-    setLoading(false);
+  } catch (error: any) {
+    setMessage(
+      error?.message ||
+      t.errorGeneral
+    );
 
-  };
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
 

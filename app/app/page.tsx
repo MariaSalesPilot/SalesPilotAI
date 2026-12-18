@@ -14,6 +14,7 @@ import {
 import {
   signOut,
   onAuthStateChanged,
+  reload,
 } from "firebase/auth";
 
 import Gratis from "../components/Gratis";
@@ -42,12 +43,24 @@ export default function AppPage() {
     auth,
     async (user) => {
 
-      if (!user) {
-        window.location.href = "/login";
-        return;
-      }
+              if (!user) {
+          window.location.href = "/login";
+          return;
+        }
 
-      setUser(user);
+        // Actualizar el estado del usuario
+        await reload(user);
+
+        // Comprobar si verificó su correo
+        if (!user.emailVerified) {
+          await signOut(auth);
+
+          window.location.href = "/login";
+          return;
+        }
+
+        // Usuario verificado
+        setUser(user);
 
       const docRef = doc(
         db,

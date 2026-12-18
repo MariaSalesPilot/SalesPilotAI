@@ -293,7 +293,7 @@ cerrarSesion: "Cerrar Sesión",
       bienvenida: "Bienvenido a tu área privada",
       campanasBloqueado: "Disponible desde el Plan Básico",
       
-      registroPendienteConfirmacion: "✅ Cuenta creada correctamente. Revisa tu correo electrónico y confirma tu cuenta antes de iniciar sesión.",
+      registroPendienteConfirmacion:  "¡Cuenta creada correctamente! 📧 Hemos enviado un enlace de verificación a tu correo electrónico. Revisa tu bandeja de entrada y confirma tu dirección antes de iniciar sesión.",
       correoConfirmado: "✅ Correo confirmado correctamente. Ya puede iniciar sesión.",
       correoPendiente: "⚠️ Debe confirmar su correo electrónico para continuar.",
       videosBloqueado: "Disponible desde el Plan Profesional",
@@ -336,6 +336,9 @@ planGratisDashboard: "🎁 Gratis",
 planBasicoDashboard: "💼 Básico",
 planProfesionalDashboard: "🚀 Profesional",
 videosRestantesDashboard: "🎬 Videos restantes",
+
+correoNoVerificado: "📧 Tu correo electrónico aún no ha sido verificado. Revisa tu bandeja de entrada y confirma tu dirección de correo antes de iniciar sesión.",
+nombreEmpresa: "Nombre de la empresa",
 
       volverCuenta: "Volver a mi cuenta",
       
@@ -624,7 +627,7 @@ cerrarSesion: "Abmelden",
       miPlan: "Mein Tarif",
       publicacionesRestantes: "Verbleibende Beiträge",
       bienvenida: "Willkommen in Ihrem privaten Bereich",
-      registroPendienteConfirmacion: "✅ Konto erfolgreich erstellt. Bitte überprüfen Sie Ihre E-Mails und bestätigen Sie Ihr Konto, bevor Sie sich anmelden.",
+      registroPendienteConfirmacion:  "Konto erfolgreich erstellt! 📧 Wir haben einen Bestätigungslink an deine E-Mail-Adresse gesendet. Bitte überprüfe deinen Posteingang und bestätige deine E-Mail-Adresse, bevor du dich anmeldest.",
       correoConfirmado: "✅ E-Mail erfolgreich bestätigt. Sie können sich jetzt anmelden.",
       correoPendiente: "⚠️ Sie müssen Ihre E-Mail-Adresse bestätigen, um fortzufahren.",
       videosBloqueado: "Verfügbar ab dem Professional-Plan",
@@ -668,8 +671,10 @@ planGratisDashboard: "🎁 Kostenlos",
 planBasicoDashboard: "💼 Basis",
 planProfesionalDashboard: "🚀 Professional",
 videosRestantesDashboard: "🎬 Verbleibende Videos",
+correoNoVerificado: "📧 Deine E-Mail-Adresse wurde noch nicht bestätigt. Bitte überprüfe deinen Posteingang und bestätige deine E-Mail-Adresse, bevor du dich anmeldest.",
+nombreEmpresa: "Name des Unternehmens",
 
-    volverCuenta: "Zurück zu meinem Konto",
+      volverCuenta: "Zurück zu meinem Konto",
 
       volverInicio: "← Zur Startseite",
     
@@ -952,7 +957,7 @@ profesionalLinea4: "✅ AI Calendar",
       miPlan: "My Plan",
       publicacionesRestantes: "Remaining Posts",
       bienvenida: "Welcome to your private area",
-      registroPendienteConfirmacion: "✅ Account created successfully. Please check your email and confirm your account before signing in.",
+      registroPendienteConfirmacion: "Account created successfully! 📧 We have sent a verification link to your email address. Please check your inbox and verify your email address before signing in.",
       
       correoConfirmado:  "✅ Email confirmed successfully. You can now sign in.",
       correoPendiente: "⚠️ You must confirm your email address to continue.",
@@ -997,7 +1002,8 @@ planGratisDashboard: "🎁 Free",
 planBasicoDashboard: "💼 Basic",
 planProfesionalDashboard: "🚀 Professional",
 videosRestantesDashboard: "🎬 Videos remaining",
-    
+correoNoVerificado: "📧 Your email address has not been verified yet. Please check your inbox and verify your email address before signing in.",
+nombreEmpresa: "Company name", 
 
     volverCuenta: "Back to my account",
 

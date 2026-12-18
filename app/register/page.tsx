@@ -5,6 +5,8 @@ import { auth, db } from "../../lib/firebase";
 
 import {
   createUserWithEmailAndPassword,
+  sendEmailVerification,
+  signOut,
 } from "firebase/auth";
 
 import {
@@ -19,9 +21,11 @@ export default function RegisterPage() {
 
   const [nombre, setNombre] = useState("");
   const [email, setEmail] = useState("");
+  const [empresa, setEmpresa] = useState("");
   const [password, setPassword] =
-    useState("");
-const [plan, setPlan] =
+   
+  useState("");
+  const [plan, setPlan] =
   useState("free");
 
   const [loading, setLoading] =
@@ -30,16 +34,33 @@ const [plan, setPlan] =
   const [message, setMessage] =
     useState("");
 
-  useEffect(() => {
-    const savedLanguage =
-      localStorage.getItem(
-        "salespilotLanguage"
-      );
+useEffect(() => {
+  // Recuperar el idioma guardado
+  const savedLanguage =
+    localStorage.getItem(
+      "salespilotLanguage"
+    );
 
-    if (savedLanguage) {
-      setLanguage(savedLanguage);
-    }
-  }, []);
+  if (savedLanguage) {
+    setLanguage(savedLanguage);
+  }
+
+  // Obtener el plan seleccionado desde la URL
+  const params = new URLSearchParams(
+    window.location.search
+  );
+
+  const selectedPlan = params.get("plan");
+
+  // Reconocer únicamente los planes válidos
+  if (
+    selectedPlan === "free" ||
+    selectedPlan === "basic" ||
+    selectedPlan === "professional"
+  ) {
+    setPlan(selectedPlan);
+  }
+}, []);
 
   const t =
     translations[
@@ -63,17 +84,17 @@ const [plan, setPlan] =
     password
   );
 
-const user =
-  userCredential.user;
+  const user = userCredential.user;
 
-      
-      if (user) {
+  if (user) {
+    await sendEmailVerification(user);
 
   await setDoc(
     doc(db, "usuarios", user.uid),
     {
       uid: user.uid,
       nombre,
+      empresa,
       email,
       plan,
       publicacionesRestantes:
@@ -88,20 +109,24 @@ const user =
           ? 5
           : 0,
 
-      createdAt:
+         createdAt:
         new Date().toISOString(),
     }
   );
 
-        setMessage(
-  t.registroPendienteConfirmacion
-);
+  // Cerrar sesión después del registro
+  await signOut(auth);
+
+  setMessage(
+    t.registroPendienteConfirmacion
+  );
 
     setTimeout(() => {
       window.location.href = "/login";
-    }, 3000);
+    }, 300000);
 
       setNombre("");
+      setEmpresa("");
       setEmail("");
       setPassword("");
 
@@ -142,6 +167,16 @@ const user =
             className="w-full p-3 rounded-lg bg-slate-800"
             required
           />
+          <input
+          type="text"
+          placeholder={t.nombreEmpresa}
+          value={empresa}
+          onChange={(e) =>
+            setEmpresa(e.target.value)
+          }
+          className="w-full p-3 rounded-lg bg-slate-800"
+          required
+        />
 
           <input
             type="email"

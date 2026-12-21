@@ -7,6 +7,8 @@ import {
   createUserWithEmailAndPassword,
   sendEmailVerification,
   signOut,
+  deleteUser,
+  type User,
 } from "firebase/auth";
 
 import {
@@ -68,78 +70,106 @@ useEffect(() => {
     ];
 
   const handleRegister = async (
-    e: React.FormEvent
-  ) => {
-    e.preventDefault();
+  e: React.FormEvent
+) => {
+  e.preventDefault();
 
-    setLoading(true);
+  setLoading(true);
+  setMessage("");
 
-    setMessage("");
+  let usuarioCreado: User | null = null;
+  let registroCompletado = false;
 
-    try {
-      const userCredential =
-  await createUserWithEmailAndPassword(
-    auth,
-    email,
-    password
-  );
+  try {
+    // 1. Crear usuario en Firebase Authentication
+    const userCredential =
+      await createUserWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
 
-  const user = userCredential.user;
+    const user = userCredential.user;
+    usuarioCreado = user;
 
-  if (user) {
+    // 2. Obtener token para la API
+    const token = await user.getIdToken();
+
+    // 3. Registrar los tres planes mediante la API
+
+      const response = await fetch("/api/registro", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          nombre,
+          empresa,
+          plan,
+        }),
+      });
+
+      const resultado = await response.json();
+
+      if (!response.ok) {
+        const mensajes: Record<string, string> = {
+          EMPRESA_DUPLICADA: t.empresaDuplicada,
+          USUARIO_EXISTENTE: t.usuarioExistente,
+          DATOS_INVALIDOS: t.registroDatosInvalidos,
+          NO_AUTORIZADO: t.registroNoAutorizado,
+          SOLO_PLAN_GRATIS: t.registroSoloGratis,
+          ERROR_SERVIDOR: t.registroErrorServidor,
+        };
+
+        throw new Error(
+          mensajes[resultado.codigo] ||
+          t.registroErrorServidor
+        );
+      }
+
+    registroCompletado = true;
+
+    // 5. Enviar correo de verificación
     await sendEmailVerification(user);
 
-  await setDoc(
-    doc(db, "usuarios", user.uid),
-    {
-      uid: user.uid,
-      nombre,
-      empresa,
-      email,
-      plan,
-      publicacionesRestantes:
-        plan === "free"
-          ? 1
-          : plan === "basic"
-          ? 10
-          : 15,
+    // 6. Cerrar sesión después del registro
+    await signOut(auth);
 
-      videosRestantes:
-        plan === "professional"
-          ? 5
-          : 0,
-
-         createdAt:
-        new Date().toISOString(),
-    }
-  );
-
-  // Cerrar sesión después del registro
-  await signOut(auth);
-
-  setMessage(
-    t.registroPendienteConfirmacion
-  );
+    setMessage(t.registroPendienteConfirmacion);
 
     setTimeout(() => {
       window.location.href = "/login";
     }, 300000);
 
-      setNombre("");
-      setEmpresa("");
-      setEmail("");
-      setPassword("");
+    setNombre("");
+    setEmpresa("");
+    setEmail("");
+    setPassword("");
 
-}
-    } catch (error: any) {
+  } catch (error: unknown) {
+    // Eliminar únicamente cuentas nuevas cuyo
+    // registro no se haya completado
+    if (usuarioCreado && !registroCompletado) {
+      try {
+        await deleteUser(usuarioCreado);
+      } catch (cleanupError) {
+        console.error(
+          "No se pudo eliminar la cuenta incompleta:",
+          cleanupError
+        );
+      }
+    }
 
-  setMessage(
-    error?.message ||
-    t.errorGeneral
-  );
-
-}
-  };
+    setMessage(
+      error instanceof Error
+        ? error.message
+        : t.errorGeneral
+    );
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <main className="min-h-screen bg-slate-950 text-white flex items-center justify-center p-6">

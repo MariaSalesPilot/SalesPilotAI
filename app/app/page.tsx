@@ -29,6 +29,8 @@ export default function AppPage() {
   const [user, setUser] = useState<any>(null);
   const [nombre, setNombre] = useState("");
   const [openUserMenu, setOpenUserMenu] = useState(false);
+  const [estadoSuscripcion, setEstadoSuscripcion] =
+  useState("pending_payment");
 
   const planUsuario = plan || "free";
 
@@ -81,6 +83,10 @@ export default function AppPage() {
         setPlan(
           data.plan || "free"
         );
+        setEstadoSuscripcion(
+        data.estadoSuscripcion ||
+          (data.plan === "free" ? "active" : "pending_payment")
+      );
 
         setPublicacionesRestantes(
           data.publicacionesRestantes || 0
@@ -242,18 +248,56 @@ export default function AppPage() {
 
         </div>
 
-          {/* Dashboards por Plan */}
-          {planUsuario === "free" && (
-            <Gratis />
-          )}
+         {/* Dashboards por Plan */}
 
-          {planUsuario === "basic" && (
-            <Basico />
-          )}
+            {estadoSuscripcion === "active" ? (
+              <>
+                {planUsuario === "free" && (
+                  <Gratis />
+                )}
 
-          {planUsuario === "professional" && (
-            <Profesional />
-          )}
+                {planUsuario === "basic" && (
+                  <Basico />
+                )}
+
+                {planUsuario === "professional" && (
+                  <Profesional />
+                )}
+              </>
+            ) : (
+              <div className="mt-10 bg-slate-900 border border-amber-500/40 rounded-2xl p-8 text-center">
+
+                <div className="text-4xl mb-4">
+                  🔒
+                </div>
+
+                <h2 className="text-2xl font-bold text-amber-400 mb-3">
+                  {language === "es"
+                    ? "Suscripción pendiente de activación"
+                    : language === "de"
+                    ? "Abonnement wartet auf Aktivierung"
+                    : "Subscription pending activation"}
+                </h2>
+
+                <p className="text-slate-300 mb-6">
+                  {language === "es"
+                    ? "Tu cuenta está registrada correctamente. Las herramientas estarán disponibles cuando se confirme el pago."
+                    : language === "de"
+                    ? "Dein Konto wurde erfolgreich registriert. Die Tools werden nach Zahlungsbestätigung freigeschaltet."
+                    : "Your account has been registered successfully. Tools will become available once payment is confirmed."}
+                </p>
+
+                <button
+                  onClick={() => {
+                    window.location.href = "/planes";
+                  }}
+                  className="bg-cyan-600 hover:bg-cyan-700 px-6 py-3 rounded-xl font-semibold"
+                >
+                  {t.miPlan}
+                </button>
+
+              </div>
+            )}
 
       
 

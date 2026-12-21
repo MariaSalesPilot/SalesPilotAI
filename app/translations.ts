@@ -339,6 +339,21 @@ videosRestantesDashboard: "🎬 Videos restantes",
 
 correoNoVerificado: "📧 Tu correo electrónico aún no ha sido verificado. Revisa tu bandeja de entrada y confirma tu dirección de correo antes de iniciar sesión.",
 nombreEmpresa: "Nombre de la empresa",
+empresaDuplicada: "Esta empresa ya ha utilizado su prueba gratuita. Puedes elegir un plan de pago.",
+usuarioExistente: "Este usuario ya tiene una cuenta registrada.",
+registroDatosInvalidos: "Comprueba el nombre y los datos de tu empresa.",
+registroNoAutorizado: "No se pudo verificar tu identidad. Inténtalo de nuevo.",
+registroSoloGratis: "Esta operación está disponible únicamente para el plan Gratis.",
+registroErrorServidor: "No se pudo completar el registro. Inténtalo de nuevo.",
+
+
+iaSinCreditos: "Has agotado tus publicaciones disponibles.",
+iaSuscripcionInactiva: "Tu suscripción está pendiente de activación.",
+iaSinPerfil: "No encontramos tu perfil de usuario.",
+iaErrorGeneracion: "No se pudo generar el contenido. Inténtalo nuevamente.",
+iaNoAutorizado: "Debes iniciar sesión para utilizar esta herramienta.",
+generarConIA: "✨ Generar contenido con IA",
+generandoConIA: "🤖 Generando contenido...",
 
       volverCuenta: "Volver a mi cuenta",
       
@@ -673,6 +688,22 @@ planProfesionalDashboard: "🚀 Professional",
 videosRestantesDashboard: "🎬 Verbleibende Videos",
 correoNoVerificado: "📧 Deine E-Mail-Adresse wurde noch nicht bestätigt. Bitte überprüfe deinen Posteingang und bestätige deine E-Mail-Adresse, bevor du dich anmeldest.",
 nombreEmpresa: "Name des Unternehmens",
+empresaDuplicada: "Dieses Unternehmen hat seinen kostenlosen Test bereits genutzt. Du kannst einen kostenpflichtigen Tarif wählen.",
+usuarioExistente: "Für diesen Benutzer existiert bereits ein Konto.",
+registroDatosInvalidos: "Bitte überprüfe deinen Namen und deine Unternehmensdaten.",
+registroNoAutorizado: "Deine Identität konnte nicht bestätigt werden. Bitte versuche es erneut.",
+registroSoloGratis: "Dieser Vorgang ist nur für den kostenlosen Tarif verfügbar.",
+registroErrorServidor: "Die Registrierung konnte nicht abgeschlossen werden. Bitte versuche es erneut.",
+
+
+iaSinCreditos: "Du hast deine verfügbaren Beiträge aufgebraucht.",
+iaSuscripcionInactiva: "Dein Abonnement wartet auf Aktivierung.",
+iaSinPerfil: "Dein Benutzerprofil wurde nicht gefunden.",
+iaErrorGeneracion: "Der Inhalt konnte nicht erstellt werden. Bitte versuche es erneut.",
+iaNoAutorizado: "Bitte melde dich an, um dieses Tool zu verwenden.",
+generarConIA: "✨ Inhalte mit KI erstellen",
+generandoConIA: "🤖 Inhalt wird erstellt...",
+
 
       volverCuenta: "Zurück zu meinem Konto",
 
@@ -1004,6 +1035,20 @@ planProfesionalDashboard: "🚀 Professional",
 videosRestantesDashboard: "🎬 Videos remaining",
 correoNoVerificado: "📧 Your email address has not been verified yet. Please check your inbox and verify your email address before signing in.",
 nombreEmpresa: "Company name", 
+empresaDuplicada: "This company has already used its free trial. You can choose a paid plan.",
+usuarioExistente: "This user already has a registered account.",
+registroDatosInvalidos: "Please check your name and company details.",
+registroNoAutorizado: "We couldn't verify your identity. Please try again.",
+registroSoloGratis: "This operation is only available for the Free plan.",
+registroErrorServidor: "We couldn't complete your registration. Please try again.",
+
+iaSinCreditos: "You have used all your available posts.",
+iaSuscripcionInactiva: "Your subscription is pending activation.",
+iaSinPerfil: "We couldn't find your user profile.",
+iaErrorGeneracion: "We couldn't generate the content. Please try again.",
+iaNoAutorizado: "Please sign in to use this tool.",
+generarConIA: "✨ Generate content with AI",
+generandoConIA: "🤖 Generating content...",
 
     volverCuenta: "Back to my account",
 

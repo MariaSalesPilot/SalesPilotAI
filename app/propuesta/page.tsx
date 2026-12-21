@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { translations } from "../translations";
 import { getLanguage } from "../../lib/language";
+import { auth } from "../../lib/firebase";
 
 export default function Propuesta() {
   const [empresa, setEmpresa] = useState("");
@@ -13,29 +14,33 @@ export default function Propuesta() {
   const [language, setLanguage] = useState("es");
   const [resultadoIA, setResultadoIA] = useState("");
   const [cargando, setCargando] = useState(false);
+  const [errorIA, setErrorIA] = useState("");
 
   const t =
     translations[language as keyof typeof translations];
 
   useEffect(() => {
-    setLanguage(getLanguage());
-    const data = localStorage.getItem("salespilotData");
+  setLanguage(getLanguage());
 
-    if (data) {
+  const data = localStorage.getItem("salespilotData");
+
+  if (data) {
+    try {
       const parsed = JSON.parse(data);
 
       setEmpresa(parsed.empresa || "");
       setDescripcion(parsed.descripcion || "");
       setObjetivo(parsed.objetivo || "");
       setCanales(parsed.canalesSeleccionados || []);
-      generarConIA(
-          parsed.empresa || "",
-          parsed.descripcion || "",
-          parsed.objetivo || "",
-          parsed.canalesSeleccionados || []
-        );
+    } catch (error) {
+      console.error(
+        "Error al recuperar los datos:",
+        error
+      );
     }
-  }, []);
+  }
+}, []);
+
 const enviarOpinion = () => {
   const asunto = encodeURIComponent(
     "Feedback SalesPilotAI"
@@ -56,28 +61,62 @@ const generarConIA = async (
   try {
     setCargando(true);
 
-    const response = await fetch("/api/generar", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        empresa,
-        descripcion,
-        objetivo,
-        canalesSeleccionados: canales,
-      }),
-    });
+    // Comprobar que existe una sesión activa
+      const user = auth.currentUser;
 
-    const data = await response.json();
+      if (!user) {
+        window.location.href = "/login";
+        return;
+      }
 
-    setResultadoIA(data.result || "");
-  } catch (error) {
-    console.error(error);
-  } finally {
-    setCargando(false);
-  }
-};
+      // Obtener token de Firebase
+      const token = await user.getIdToken();
+
+      // Solicitar generación de contenido
+      const response = await fetch("/api/generar", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          empresa,
+          descripcion,
+          objetivo,
+          canalesSeleccionados: canales,
+        }),
+      });
+
+         const data = await response.json();
+
+        if (!response.ok) {
+        const mensajes: Record<string, string> = {
+          SIN_CREDITOS: t.iaSinCreditos,
+          SUSCRIPCION_INACTIVA: t.iaSuscripcionInactiva,
+          SIN_PERFIL: t.iaSinPerfil,
+          ERROR_GENERACION: t.iaErrorGeneracion,
+          NO_AUTORIZADO: t.iaNoAutorizado,
+        };
+
+        setErrorIA(
+          mensajes[data.codigo] || t.iaErrorGeneracion
+        );
+
+        setResultadoIA("");
+        return;
+      }
+
+      setErrorIA("");
+      setResultadoIA(data.result || "");
+
+      } catch (error) {
+        console.error(error);
+        setErrorIA(t.iaErrorGeneracion);
+        setResultadoIA("");
+      } finally {
+        setCargando(false);
+      }
+      };
 
   return (
     <main className="min-h-screen bg-slate-950 text-white p-8">
@@ -86,9 +125,33 @@ const generarConIA = async (
         <h1 className="text-4xl font-bold mb-8">
           📊 {t.resumenEstrategico}
         </h1>
+        <div className="flex justify-center mb-8">
+          <button
+            type="button"
+            onClick={() =>
+              generarConIA(
+                empresa,
+                descripcion,
+                objetivo,
+                canales
+              )
+            }
+            disabled={cargando}
+            className="bg-cyan-600 hover:bg-cyan-700 disabled:opacity-50 disabled:cursor-not-allowed px-8 py-3 rounded-xl font-semibold transition"
+          >
+            {cargando ? t.generandoConIA : t.generarConIA}
+          </button>
+        </div>
 
         <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8">
-
+            {errorIA && (
+              <div
+                role="alert"
+                className="bg-red-950/40 border border-red-500/40 text-red-200 p-4 rounded-xl mb-6"
+              >
+                ⚠️ {errorIA}
+              </div>
+            )}
             {cargando && (
             <div className="bg-slate-800 p-4 rounded-xl mb-6">
             🤖 Generando propuesta con IA...

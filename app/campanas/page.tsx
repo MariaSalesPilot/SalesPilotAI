@@ -3,15 +3,74 @@
 import { useEffect, useState } from "react";
 import { translations } from "../translations";
 import { getLanguage } from "../../lib/language";
+import { auth, db } from "../../lib/firebase";
+import {onAuthStateChanged,} from "firebase/auth";
+import {doc, getDoc,} from "firebase/firestore";
 
 export default function Campanas() {
   const [objetivo, setObjetivo] = useState("");
   const [duracion, setDuracion] = useState("");
   const [objetivoPersonalizado, setObjetivoPersonalizado] = useState("");
   const [language, setLanguage] = useState("es");
+  const [accesoPermitido, setAccesoPermitido] =
+  useState(false);
 
     useEffect(() => {
       setLanguage(getLanguage());
+
+      const unsubscribe = onAuthStateChanged(
+        auth,
+        async (user) => {
+          if (!user) {
+            window.location.href = "/login";
+            return;
+          }
+
+          try {
+            const usuarioRef = doc(
+              db,
+              "usuarios",
+              user.uid
+            );
+
+            const usuarioDoc = await getDoc(usuarioRef);
+
+            if (!usuarioDoc.exists()) {
+              window.location.href = "/app";
+              return;
+            }
+
+            const data = usuarioDoc.data();
+
+            const plan = data.plan;
+
+            const estado =
+              data.estadoSuscripcion ??
+              (plan === "free"
+                ? "active"
+                : "pending_payment");
+
+            if (
+              (plan === "basic" ||
+                plan === "professional") &&
+              estado === "active"
+            ) {
+              setAccesoPermitido(true);
+            } else {
+              window.location.href = "/app";
+            }
+          } catch (error) {
+            console.error(
+              "Error al comprobar el acceso:",
+              error
+            );
+
+            window.location.href = "/app";
+          }
+        }
+      );
+
+      return () => unsubscribe();
     }, []);
 
     const t =
@@ -34,6 +93,12 @@ export default function Campanas() {
 
   window.location.href = "/propuesta-campana";
 };
+
+if (!accesoPermitido) {
+  return (
+    <main className="min-h-screen bg-slate-950" />
+  );
+}
 
   return (
     <main className="min-h-screen bg-slate-950 text-white p-8">

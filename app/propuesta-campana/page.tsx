@@ -3,6 +3,9 @@
 import { useEffect, useState } from "react";
 import { translations } from "../translations";
 import { getLanguage } from "../../lib/language";
+import { auth, db } from "../../lib/firebase";
+import { onAuthStateChanged } from "firebase/auth";
+import { doc, getDoc } from "firebase/firestore";
 
 export default function PropuestaCampana() {
 
@@ -10,22 +13,81 @@ export default function PropuestaCampana() {
   const [duracion, setDuracion] = useState("");
  
   const [language, setLanguage] = useState("es");
-  const t =
-  translations[language as keyof typeof translations];
+  const [accesoPermitido, setAccesoPermitido] =  useState(false);
+  const t = translations[language as keyof typeof translations];
 
   useEffect(() => {
-    setLanguage(getLanguage());
-    const data = localStorage.getItem("campanaData");
+  setLanguage(getLanguage());
 
-    if (data) {
-      const parsed = JSON.parse(data);
-     
+      const unsubscribe = onAuthStateChanged(
+        auth,
+        async (user) => {
+          if (!user) {
+            window.location.href = "/login";
+            return;
+          }
 
-      setObjetivo(parsed.objetivo || "");
-      setDuracion(parsed.duracion || "");
+          try {
+            const usuarioRef = doc(
+              db,
+              "usuarios",
+              user.uid
+            );
+
+            const usuarioDoc = await getDoc(usuarioRef);
+
+            if (!usuarioDoc.exists()) {
+              window.location.href = "/app";
+              return;
+            }
+
+            const data = usuarioDoc.data();
+
+            const plan = data.plan;
+
+            const estado =
+              data.estadoSuscripcion ??
+              (plan === "free"
+                ? "active"
+                : "pending_payment");
+
+            if (
+              (plan === "basic" ||
+                plan === "professional") &&
+              estado === "active"
+            ) {
+              const campanaData =
+                localStorage.getItem("campanaData");
+
+              if (campanaData) {
+                const parsed = JSON.parse(campanaData);
+
+                setObjetivo(parsed.objetivo || "");
+                setDuracion(parsed.duracion || "");
+              }
+
+              setAccesoPermitido(true);
+            } else {
+              window.location.href = "/app";
+            }
+          } catch (error) {
+            console.error(
+              "Error al comprobar el acceso:",
+              error
+            );
+
+            window.location.href = "/app";
+          }
         }
-        }, []);
+      );
 
+      return () => unsubscribe();
+    }, []);
+    if (!accesoPermitido) {
+      return (
+        <main className="min-h-screen bg-slate-950" />
+      );
+    }
   return (
     <main className="min-h-screen bg-slate-950 text-white p-8">
 

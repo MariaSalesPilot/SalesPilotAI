@@ -3,33 +3,86 @@
 import { useEffect, useState } from "react";
 import { translations } from "../translations";
 import { getLanguage } from "../../lib/language";
+import { auth, db } from "../../lib/firebase";
+import { onAuthStateChanged } from "firebase/auth";
+import { doc, getDoc } from "firebase/firestore";
 
 
 export default function PropuestaVideo() {
 
   const [resultadoIA, setResultadoIA] = useState("");
-  
-const [language, setLanguage] = useState("es");
+  const [language, setLanguage] = useState("es");
+  const [accesoPermitido, setAccesoPermitido] =  useState(false);
+  const t =  translations[language as keyof typeof translations];
+        
+ useEffect(() => {
+  setLanguage(getLanguage());
 
-const t =
-  translations[language as keyof typeof translations];
-      
-  useEffect(() => {
+      const unsubscribe = onAuthStateChanged(
+        auth,
+        async (user) => {
+          if (!user) {
+            window.location.href = "/login";
+            return;
+          }
 
-    setLanguage(getLanguage());
+          try {
+            const usuarioRef = doc(
+              db,
+              "usuarios",
+              user.uid
+            );
 
-    const data = localStorage.getItem("videoData");
+            const usuarioDoc = await getDoc(usuarioRef);
 
-   if (data) {
+            if (!usuarioDoc.exists()) {
+              window.location.href = "/app";
+              return;
+            }
 
-        const parsed = JSON.parse(data);
+            const data = usuarioDoc.data();
 
-        setResultadoIA(parsed.result || "");
+            const estado =
+              data.estadoSuscripcion ??
+              "pending_payment";
 
-      }
+            if (
+              data.plan !== "professional" ||
+              estado !== "active"
+            ) {
+              window.location.href = "/app";
+              return;
+            }
 
-  }, []);
+            const videoData =
+              localStorage.getItem("videoData");
 
+            if (videoData) {
+              const parsed = JSON.parse(videoData);
+              setResultadoIA(parsed.result || "");
+            }
+
+            setAccesoPermitido(true);
+
+          } catch (error) {
+            console.error(
+              "Error al comprobar el acceso:",
+              error
+            );
+
+            window.location.href = "/app";
+          }
+        }
+      );
+
+      return () => unsubscribe();
+    }, []);
+    
+  if (!accesoPermitido) {
+    return (
+      <main className="min-h-screen bg-slate-950" />
+    );
+  }
   return (
     
     <main className="min-h-screen bg-slate-950 text-white p-8">

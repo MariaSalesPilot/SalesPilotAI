@@ -14,6 +14,7 @@ export default function Propuesta() {
   const [language, setLanguage] = useState("es");
   const [resultadoIA, setResultadoIA] = useState("");
   const [cargando, setCargando] = useState(false);
+  const [solicitudPendienteId, setSolicitudPendienteId] = useState<string | null>(null);
   const [errorIA, setErrorIA] = useState("");
 
   const t =
@@ -72,6 +73,10 @@ const generarConIA = async (
       // Obtener token de Firebase
       const token = await user.getIdToken();
 
+      // Identificador único de esta generación
+      const solicitudId =  solicitudPendienteId || crypto.randomUUID();
+      setSolicitudPendienteId(solicitudId);
+
       // Solicitar generación de contenido
       const response = await fetch("/api/generar", {
         method: "POST",
@@ -80,6 +85,8 @@ const generarConIA = async (
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
+          solicitudId,
+          idioma: language,
           empresa,
           descripcion,
           objetivo,
@@ -90,33 +97,49 @@ const generarConIA = async (
          const data = await response.json();
 
         if (!response.ok) {
-        const mensajes: Record<string, string> = {
-          SIN_CREDITOS: t.iaSinCreditos,
-          SUSCRIPCION_INACTIVA: t.iaSuscripcionInactiva,
-          SIN_PERFIL: t.iaSinPerfil,
-          ERROR_GENERACION: t.iaErrorGeneracion,
-          NO_AUTORIZADO: t.iaNoAutorizado,
+          const mensajes: Record<string, string> = {
+            SIN_CREDITOS: t.iaSinCreditos,
+            SUSCRIPCION_INACTIVA: t.iaSuscripcionInactiva,
+            SIN_PERFIL: t.iaSinPerfil,
+            ERROR_GENERACION: t.iaErrorGeneracion,
+            NO_AUTORIZADO: t.iaNoAutorizado,
+          };
+
+          setErrorIA(
+            mensajes[data.codigo] || t.iaErrorGeneracion
+          );
+
+          setResultadoIA("");
+
+          // Conservar el ID si la solicitud sigue procesándose
+          if (
+            data.codigo !== "SOLICITUD_EN_PROCESO"
+          ) {
+            setSolicitudPendienteId(null);
+          }
+
+          return;
+        }
+
+        // Generación completada correctamente
+        setErrorIA("");
+        setResultadoIA(data.result || "");
+
+        // La próxima generación tendrá un ID nuevo
+        setSolicitudPendienteId(null);
+
+        } catch (error) {
+          console.error(error);
+
+          setErrorIA(t.iaErrorGeneracion);
+          setResultadoIA("");
+
+          // Conservar el ID si hubo un problema de conexión
+
+        } finally {
+          setCargando(false);
+        }
         };
-
-        setErrorIA(
-          mensajes[data.codigo] || t.iaErrorGeneracion
-        );
-
-        setResultadoIA("");
-        return;
-      }
-
-      setErrorIA("");
-      setResultadoIA(data.result || "");
-
-      } catch (error) {
-        console.error(error);
-        setErrorIA(t.iaErrorGeneracion);
-        setResultadoIA("");
-      } finally {
-        setCargando(false);
-      }
-      };
 
   return (
     <main className="min-h-screen bg-slate-950 text-white p-8">

@@ -52,14 +52,19 @@ export async function POST(req: Request) {
       return respuestaError("DATOS_INVALIDOS", 400);
     }
 
-    const {
-      empresa,
-      descripcion,
-      objetivo,
-      canalesSeleccionados,
-    } = body ?? {};
+      const {
+        solicitudId,
+        idioma,
+        empresa,
+        descripcion,
+        objetivo,
+        canalesSeleccionados,
+      } = body ?? {};
 
     if (
+      typeof solicitudId !== "string" ||
+      !["es", "de", "en"].includes(idioma) ||
+      ! /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(solicitudId) ||
       typeof empresa !== "string" ||
       !empresa.trim() ||
       empresa.length > 150 ||
@@ -87,13 +92,37 @@ export async function POST(req: Request) {
       .collection("usuarios")
       .doc(decodedToken.uid);
 
-    // 4. Reservar un crédito de forma atómica
+    // 4. Reservar un crédito sin duplicar solicitudes
+
+    const generacionRef = db
+      .collection("generacionesIA")
+      .doc(`${decodedToken.uid}_${solicitudId}`);
 
     const resultado = await db.runTransaction(
       async (transaction) => {
+        // Leer primero los documentos
+        const generacionDoc =
+          await transaction.get(generacionRef);
+
         const usuarioDoc =
           await transaction.get(usuarioRef);
 
+        // Comprobar si la solicitud ya existe
+        if (generacionDoc.exists) {
+          const generacion = generacionDoc.data();
+
+          if (generacion?.estado === "completada") {
+            return "SOLICITUD_COMPLETADA";
+          }
+
+          if (generacion?.estado === "procesando") {
+            return "SOLICITUD_EN_PROCESO";
+          }
+
+          return "SOLICITUD_EXISTENTE";
+        }
+
+        // Comprobar usuario
         if (!usuarioDoc.exists) {
           return "SIN_PERFIL";
         }
@@ -108,6 +137,7 @@ export async function POST(req: Request) {
             ? "active"
             : "pending_payment");
 
+        // Comprobar suscripción
         if (
           !["free", "basic", "professional"].includes(plan) ||
           estado !== "active"
@@ -115,6 +145,7 @@ export async function POST(req: Request) {
           return "SUSCRIPCION_INACTIVA";
         }
 
+        // Comprobar créditos
         const restantes =
           data?.publicacionesRestantes;
 
@@ -126,17 +157,65 @@ export async function POST(req: Request) {
           return "SIN_CREDITOS";
         }
 
+        // Descontar un solo crédito
         transaction.update(usuarioRef, {
           publicacionesRestantes: restantes - 1,
+        });
+
+        // Registrar la solicitud
+        transaction.create(generacionRef, {
+          usuarioId: decodedToken.uid,
+          solicitudId,
+          estado: "procesando",
+          creditoReservado: true,
+          createdAt: new Date().toISOString(),
         });
 
         return "AUTORIZADO";
       }
     );
 
-    if (resultado !== "AUTORIZADO") {
-      return respuestaError(resultado, 403);
-    }
+    // Comprobar solicitudes anteriores
+      if (resultado !== "AUTORIZADO") {
+
+        // Recuperar una generación ya completada
+        if (resultado === "SOLICITUD_COMPLETADA") {
+
+          const generacionDoc = await generacionRef.get();
+          const generacion = generacionDoc.data();
+
+          if (
+            generacion?.estado === "completada" &&
+            typeof generacion.resultado === "string"
+          ) {
+            return Response.json({
+              ok: true,
+              result: generacion.resultado,
+              recuperada: true,
+            });
+          }
+
+          return respuestaError("ERROR_SERVIDOR", 500);
+        }
+
+        // Una generación todavía está procesándose
+        if (resultado === "SOLICITUD_EN_PROCESO") {
+          return respuestaError(
+            "SOLICITUD_EN_PROCESO",
+            409
+          );
+        }
+
+        // Otros estados de solicitudes existentes
+        if (resultado === "SOLICITUD_EXISTENTE") {
+          return respuestaError(
+            "SOLICITUD_EXISTENTE",
+            409
+          );
+        }
+
+        return respuestaError(resultado, 403);
+      }
 
     // 5. Generar contenido
 
@@ -145,7 +224,14 @@ export async function POST(req: Request) {
         apiKey: process.env.OPENAI_API_KEY,
       });
 
-      const prompt = `
+      const idiomaGeneracion =
+      idioma === "de"
+        ? "alemán"
+        : idioma === "en"
+        ? "inglés"
+        : "español";
+
+      const prompt = ` IMPORTANTE: Genera toda la propuesta y las publicaciones en ${idiomaGeneracion}.
 Eres un experto en marketing digital, redes sociales y generación de contenido comercial.
 
 Información del negocio:
@@ -198,6 +284,16 @@ Devuelve el texto bien organizado y atractivo para el cliente.
         throw new Error("Respuesta vacía");
       }
 
+      // Guardar la generación completada
+      await generacionRef.update({
+        estado: "completada",
+        resultado: contenido,
+        creditoReservado: false,
+        creditoDevuelto: false,
+        updatedAt: new Date().toISOString(),
+      });
+
+      // Devolver el resultado al usuario
       return Response.json({
         ok: true,
         result: contenido,
@@ -207,14 +303,57 @@ Devuelve el texto bien organizado y atractivo para el cliente.
       console.error("Error de generación:", error);
 
       // Devolver el crédito reservado si falla
-      try {
-        const admin =
-          await import("firebase-admin/firestore");
+            try {
+        await db.runTransaction(async (transaction) => {
+          const generacionDoc =
+            await transaction.get(generacionRef);
 
-        await usuarioRef.update({
-          publicacionesRestantes:
-            admin.FieldValue.increment(1),
+          if (!generacionDoc.exists) {
+            return;
+          }
+
+          const generacion = generacionDoc.data();
+
+          // No devolver créditos dos veces
+          if (
+            generacion?.estado !== "procesando" ||
+            generacion?.creditoReservado !== true
+          ) {
+            return;
+          }
+
+          const usuarioDoc =
+            await transaction.get(usuarioRef);
+
+          if (!usuarioDoc.exists) {
+            return;
+          }
+
+          const restantes =
+            usuarioDoc.data()?.publicacionesRestantes;
+
+          if (
+            typeof restantes !== "number" ||
+            !Number.isInteger(restantes) ||
+            restantes < 0
+          ) {
+            throw new Error("Contador de créditos inválido");
+          }
+
+          // Devolver el crédito
+          transaction.update(usuarioRef, {
+            publicacionesRestantes: restantes + 1,
+          });
+
+          // Registrar la devolución
+          transaction.update(generacionRef, {
+            estado: "fallida",
+            creditoReservado: false,
+            creditoDevuelto: true,
+            updatedAt: new Date().toISOString(),
+          });
         });
+
       } catch (refundError) {
         console.error(
           "Error al devolver crédito:",

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { auth, db } from "../../lib/firebase";
+import { auth } from "../../lib/firebase";
 
 import {
   createUserWithEmailAndPassword,
@@ -11,10 +11,6 @@ import {
   type User,
 } from "firebase/auth";
 
-import {
-  doc,
-  setDoc,
-} from "firebase/firestore";
 import { translations } from "../translations";
 
 export default function RegisterPage() {

@@ -34,11 +34,25 @@ export default function Videos() {
 
         setPlan( data.plan || "");
 
-        if ( data.plan !== "professional") {
+       const estado =
+        data.estadoSuscripcion ??
+        "pending_payment";
 
-          window.location.href = "/planes";
-          return;
-        }
+      if (
+        data.plan !== "professional" ||
+        estado !== "active"
+      ) {
+        window.location.href = "/app";
+        return;
+      }
+
+      if (
+        typeof data.videosRestantes !== "number" ||
+        data.videosRestantes <= 0
+      ) {
+        window.location.href = "/app";
+        return;
+      }
       }
 
     }
@@ -48,33 +62,57 @@ export default function Videos() {
 
     const t = translations[language as keyof typeof translations];
     const generarVideo = async () => {
-    const response = await fetch("/api/generar-video",
-    
-      {
+  try {
+    const user = auth.currentUser;
+
+    if (!user) {
+      window.location.href = "/login";
+      return;
+    }
+
+    const token = await user.getIdToken();
+    const solicitudId = crypto.randomUUID();
+
+    const response = await fetch("/api/generar-video", {
       method: "POST",
       headers: {
-        "Content-Type":
-          "application/json",
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify({
+        solicitudId,
+        idioma: language,
         formato,
         descripcion,
         duracion,
-        cantidadImagenes:
-          imagenes?.length || 0,
+        cantidadImagenes: imagenes?.length || 0,
       }),
-      }
-    );
+    });
 
-  const data = await response.json();
+    const data = await response.json();
+
+    if (!response.ok) {
+      console.error(
+        "Error generando vídeo:",
+        data.codigo
+      );
+      return;
+    }
 
     localStorage.setItem(
       "videoData",
       JSON.stringify(data)
-      );
+    );
 
-      window.location.href = "/propuesta-video";
-    };
+    window.location.href = "/propuesta-video";
+
+  } catch (error) {
+    console.error(
+      "Error de conexión al generar vídeo:",
+      error
+    );
+  }
+};
 
   return (
     <main className="min-h-screen bg-slate-950 text-white p-8">

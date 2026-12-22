@@ -4,32 +4,93 @@ import { useEffect, useState } from "react";
 import { translations } from "../translations";
 import { getLanguage } from "../../lib/language";
 
+import { auth, db } from "../../lib/firebase";
+import { onAuthStateChanged } from "firebase/auth";
+import { doc, getDoc } from "firebase/firestore";
+
 export default function PropuestaCalendario() {
   const [negocio, setNegocio] = useState("");
   const [language, setLanguage] = useState("es");
-  const usarIA = false;
-  const [calendarioIA, setCalendarioIA] = useState("");
+  const [accesoPermitido, setAccesoPermitido] =
+    useState(false);
 
   useEffect(() => {
     setLanguage(getLanguage());
 
-    const data = localStorage.getItem("calendarioData");
-
-    if (data) {
-      const parsed = JSON.parse(data);
-      setNegocio(parsed.negocio || "");
-    }
-  }, []);
-
-        if (usarIA) {
-          // llamar a OpenAI
-        } else {
-          // mostrar calendario predefinido
+    const unsubscribe = onAuthStateChanged(
+      auth,
+      async (user) => {
+        if (!user) {
+          window.location.href = "/login";
+          return;
         }
 
+        try {
+          // Comprobar perfil
+          const usuarioRef = doc(
+            db,
+            "usuarios",
+            user.uid
+          );
+
+          const usuarioDoc = await getDoc(usuarioRef);
+
+          if (!usuarioDoc.exists()) {
+            window.location.href = "/app";
+            return;
+          }
+
+          const data = usuarioDoc.data();
+
+          // Comprobar plan Profesional activo
+          const estado =
+            data.estadoSuscripcion ??
+            "pending_payment";
+
+          if (
+            data.plan !== "professional" ||
+            estado !== "active"
+          ) {
+            window.location.href = "/app";
+            return;
+          }
+
+          // Recuperar datos del calendario
+          const calendarioData =
+            localStorage.getItem("calendarioData");
+
+          if (calendarioData) {
+            const parsed = JSON.parse(calendarioData);
+            setNegocio(parsed.negocio || "");
+          }
+
+          setAccesoPermitido(true);
+
+        } catch (error) {
+          console.error(
+            "Error al comprobar acceso al calendario:",
+            error
+          );
+
+          window.location.href = "/app";
+        }
+      }
+    );
+
+    return () => unsubscribe();
+  }, []);
 
   const t =
-    translations[language as keyof typeof translations];
+    translations[
+      language as keyof typeof translations
+    ];
+
+  // Ocultar resultado hasta comprobar permisos
+  if (!accesoPermitido) {
+    return (
+      <main className="min-h-screen bg-slate-950" />
+    );
+  }
 
   return (
     <main className="min-h-screen bg-slate-950 text-white p-8">
@@ -67,12 +128,14 @@ export default function PropuestaCalendario() {
             </div>
 
           </div>
-
         </div>
 
         <div className="mt-8 flex justify-center">
           <button
-            onClick={() => (window.location.href = "/app")}
+            type="button"
+            onClick={() =>
+              (window.location.href = "/app")
+            }
             className="bg-blue-600 hover:bg-blue-700 px-6 py-3 rounded-xl font-semibold"
           >
             {t.volverCuenta}

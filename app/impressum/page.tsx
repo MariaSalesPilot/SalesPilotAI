@@ -1,48 +1,87 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { translations } from "../translations";
+import { getLanguage, saveLanguage } from "../../lib/language";
+
+const secciones = [
+  ["impressumAnbieterTitulo", "impressumAnbieterTexto"],
+  ["impressumKontaktTitulo", "impressumKontaktTexto"],
+  ["impressumUmsatzsteuerTitulo", "impressumUmsatzsteuerTexto"],
+  ["impressumVerantwortlichTitulo", "impressumVerantwortlichTexto"],
+  ["impressumStreitTitulo", "impressumStreitTexto"],
+  ["impressumHaftungTitulo", "impressumHaftungInhaltTexto"],
+  ["impressumHaftungLinksTitulo", "impressumHaftungLinksTexto"],
+  ["impressumUrheberTitulo", "impressumUrheberTexto"],
+] as const;
+
 export default function Impressum() {
+  const [language, setLanguage] = useState("es");
+
+  useEffect(() => {
+    setLanguage(getLanguage());
+  }, []);
+
+  const t = translations[language as keyof typeof translations];
+
+  function cambiarIdioma(nuevoIdioma: string) {
+    saveLanguage(nuevoIdioma);
+    setLanguage(nuevoIdioma);
+  }
+
   return (
     <main className="min-h-screen bg-slate-950 text-white p-8">
-      <div className="max-w-3xl mx-auto">
+      <div className="max-w-4xl mx-auto">
+        <div className="flex justify-end mb-6">
+          <select
+            value={language}
+            onChange={(event) => cambiarIdioma(event.target.value)}
+            aria-label={t.idiomaMenu}
+            className="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2"
+          >
+            <option value="es">ES</option>
+            <option value="de">DE</option>
+            <option value="en">EN</option>
+          </select>
+        </div>
 
-        <h1 className="text-4xl font-bold mb-8">
-          Impressum
-        </h1>
+        <h1 className="text-4xl font-bold mb-4">{t.impressumTitulo}</h1>
 
-        <p className="mb-4">
-          Angaben gemäß § 5 TMG
+        <p className="text-slate-300 mb-8 whitespace-pre-line">
+          {t.impressumIntro}
         </p>
 
-        <p>
-          Maria [Medina Dietmeyer]
-        </p>
+        <div className="space-y-8 text-slate-300">
+          {secciones.map(([titulo, texto]) => (
+            <section key={titulo}>
+              <h2 className="text-xl font-semibold text-white mb-2">
+                {t[titulo]}
+              </h2>
+              <p className="whitespace-pre-line leading-relaxed">{t[texto]}</p>
+            </section>
+          ))}
+        </div>
 
-        <p>
-          Nürnberg, Deutschland
-        </p>
-
-        <p className="mt-4">
-          📧 E-Mail: maria.dietmeyer@salespilotaiweb.com
-        </p>
-
-        <div className="mt-10 text-slate-400">
-
-  <h2 className="font-semibold text-white mb-2">
-    Deutsch
-  </h2>
-
-  <p>
-    SalesPilotAI befindet sich derzeit in einer Beta- und Testphase.
-  </p>
-
-  <h2 className="font-semibold text-white mt-6 mb-2">
-    Español
-  </h2>
-
-  <p>
-    SalesPilotAI se encuentra actualmente en fase beta y de pruebas.
-  </p>
-
-</div>
-
+        <div className="flex flex-wrap gap-4 mt-10">
+          <a
+            href="/datenschutz"
+            className="bg-slate-800 hover:bg-slate-700 px-5 py-3 rounded-xl font-semibold"
+          >
+            {t.footerDatenschutz}
+          </a>
+          <a
+            href="/agb"
+            className="bg-slate-800 hover:bg-slate-700 px-5 py-3 rounded-xl font-semibold"
+          >
+            {t.footerAgb}
+          </a>
+          <a
+            href="/"
+            className="bg-slate-800 hover:bg-slate-700 px-5 py-3 rounded-xl font-semibold"
+          >
+            {t.volverInicio}
+          </a>
+        </div>
       </div>
     </main>
   );

@@ -388,14 +388,21 @@ return (
       href="/impressum"
       className="hover:text-white transition"
     >
-      Impressum
+      {t.footerImpressum}
     </a>
 
     <a
       href="/datenschutz"
       className="hover:text-white transition"
     >
-      Datenschutz
+      {t.footerDatenschutz}
+    </a>
+
+    <a
+      href="/agb"
+      className="hover:text-white transition"
+    >
+      {t.footerAgb}
     </a>
 
   </div>

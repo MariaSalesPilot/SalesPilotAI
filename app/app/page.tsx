@@ -31,11 +31,43 @@ export default function AppPage() {
   const [openUserMenu, setOpenUserMenu] = useState(false);
   const [estadoSuscripcion, setEstadoSuscripcion] =
   useState("pending_payment");
+  const [checkoutLoading, setCheckoutLoading] =
+    useState(false);
+  const [checkoutMessage, setCheckoutMessage] =
+    useState("");
 
   const planUsuario = plan || "free";
+  const planDePago =
+    planUsuario === "basic" ||
+    planUsuario === "professional";
 
   useEffect(() => {
     setLanguage(getLanguage());
+
+    const params = new URLSearchParams(
+      window.location.search
+    );
+    const checkout = params.get("checkout");
+
+    if (checkout === "success" || checkout === "cancel") {
+      const t0 =
+        translations[
+          getLanguage() as keyof typeof translations
+        ];
+
+      setCheckoutMessage(
+        checkout === "success"
+          ? t0.stripeCheckoutExito
+          : t0.stripeCheckoutCancelado
+      );
+
+      window.history.replaceState(
+        {},
+        "",
+        "/app"
+      );
+    }
+
     obtenerUsuario();
   }, []);
 
@@ -111,6 +143,75 @@ export default function AppPage() {
 
   const t =
     translations[language as keyof typeof translations];
+
+  function mensajeErrorCheckout(codigo: string) {
+    const mapa: Record<string, string> = {
+      NO_AUTORIZADO: t.stripeCheckoutNoAutorizado,
+      SIN_PERFIL: t.stripeCheckoutSinPerfil,
+      SUSCRIPCION_YA_ACTIVA: t.stripeCheckoutYaActiva,
+      PLAN_NO_DE_PAGO: t.stripeCheckoutPlanInvalido,
+      STRIPE_NO_CONFIGURADO: t.stripeCheckoutServidor,
+      STRIPE_PRECIO_NO_CONFIGURADO:
+        t.stripeCheckoutServidor,
+      ERROR_CHECKOUT: t.stripeCheckoutError,
+      ERROR_SERVIDOR: t.stripeCheckoutServidor,
+    };
+
+    return (
+      mapa[codigo] || t.stripeCheckoutError
+    );
+  }
+
+  async function iniciarPagoStripe() {
+    if (!user || checkoutLoading) {
+      return;
+    }
+
+    setCheckoutLoading(true);
+    setCheckoutMessage("");
+
+    try {
+      const token = await user.getIdToken();
+
+      const response = await fetch(
+        "/api/stripe/checkout",
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (
+        data.ok &&
+        typeof data.url === "string"
+      ) {
+        window.location.href = data.url;
+        return;
+      }
+
+      setCheckoutMessage(
+        mensajeErrorCheckout(
+          typeof data.codigo === "string"
+            ? data.codigo
+            : ""
+        )
+      );
+    } catch (error) {
+      console.error(
+        "Error al iniciar checkout:",
+        error
+      );
+      setCheckoutMessage(
+        t.stripeCheckoutError
+      );
+    } finally {
+      setCheckoutLoading(false);
+    }
+  }
 
   return (
     <main className="min-h-screen bg-slate-950 text-white">
@@ -272,29 +373,46 @@ export default function AppPage() {
                 </div>
 
                 <h2 className="text-2xl font-bold text-amber-400 mb-3">
-                  {language === "es"
-                    ? "Suscripción pendiente de activación"
-                    : language === "de"
-                    ? "Abonnement wartet auf Aktivierung"
-                    : "Subscription pending activation"}
+                  {t.stripePendienteTitulo}
                 </h2>
 
                 <p className="text-slate-300 mb-6">
-                  {language === "es"
-                    ? "Tu cuenta está registrada correctamente. Las herramientas estarán disponibles cuando se confirme el pago."
-                    : language === "de"
-                    ? "Dein Konto wurde erfolgreich registriert. Die Tools werden nach Zahlungsbestätigung freigeschaltet."
-                    : "Your account has been registered successfully. Tools will become available once payment is confirmed."}
+                  {t.stripePendienteDescripcion}
                 </p>
 
-                <button
-                  onClick={() => {
-                    window.location.href = "/planes";
-                  }}
-                  className="bg-cyan-600 hover:bg-cyan-700 px-6 py-3 rounded-xl font-semibold"
-                >
-                  {t.miPlan}
-                </button>
+                {checkoutMessage && (
+                  <p className="text-slate-200 mb-6 text-sm leading-relaxed">
+                    {checkoutMessage}
+                  </p>
+                )}
+
+                <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                  {planDePago && (
+                    <button
+                      type="button"
+                      onClick={iniciarPagoStripe}
+                      disabled={
+                        checkoutLoading || !user
+                      }
+                      className="bg-green-600 hover:bg-green-700 disabled:opacity-60 px-6 py-3 rounded-xl font-semibold"
+                    >
+                      {checkoutLoading
+                        ? t.stripeRedirigiendo
+                        : t.stripePagarActivar}
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      window.location.href =
+                        "/planes";
+                    }}
+                    className="bg-cyan-600 hover:bg-cyan-700 px-6 py-3 rounded-xl font-semibold"
+                  >
+                    {t.miPlan}
+                  </button>
+                </div>
 
               </div>
             )}

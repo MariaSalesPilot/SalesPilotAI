@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { auth } from "../../lib/firebase";
-import {signInWithEmailAndPassword, signOut, reload,} from "firebase/auth";
+import { auth, db } from "../../lib/firebase";
+import { signInWithEmailAndPassword, signOut, reload } from "firebase/auth";
+import { doc, getDoc } from "firebase/firestore";
 import { translations } from "../translations";
 
 export default function LoginPage() {
@@ -73,11 +74,31 @@ export default function LoginPage() {
       return;
     }
 
-    // Permitir el acceso al usuario verificado
-    setMessage(
-      t.loginCorrecto
+    const perfil = await getDoc(
+      doc(db, "usuarios", user.uid)
     );
 
+    if (perfil.exists()) {
+      const data = perfil.data();
+      const plan = data.plan ?? "free";
+      const estado =
+        data.estadoSuscripcion ??
+        (plan === "free"
+          ? "active"
+          : "pending_payment");
+
+      if (
+        (plan === "basic" ||
+          plan === "professional") &&
+        estado !== "active"
+      ) {
+        setMessage(t.loginRedirigiendoPago);
+        router.push("/planes");
+        return;
+      }
+    }
+
+    setMessage(t.loginCorrecto);
     router.push("/app");
 
   } catch (error: any) {

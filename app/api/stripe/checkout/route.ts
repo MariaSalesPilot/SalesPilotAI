@@ -72,21 +72,54 @@ export async function POST(request: Request) {
     }
 
     const datos = usuarioDoc.data();
-    const plan = datos?.plan;
-
-    if (plan !== "basic" && plan !== "professional") {
-      return respuestaError("PLAN_NO_DE_PAGO", 403);
-    }
+    const planPerfil = datos?.plan ?? "free";
 
     const estado =
       datos?.estadoSuscripcion ??
-      (plan === "free" ? "active" : "pending_payment");
+      (planPerfil === "free" ? "active" : "pending_payment");
 
-    if (estado === "active") {
-      return respuestaError("SUSCRIPCION_YA_ACTIVA", 409);
+    let body: { plan?: string } = {};
+
+    try {
+      body = await request.json();
+    } catch {
+      body = {};
     }
 
-    const priceId = priceIdParaPlan(plan);
+    const planSolicitado =
+      body.plan === "basic" || body.plan === "professional"
+        ? body.plan
+        : undefined;
+
+    let planPago: string | undefined;
+
+    if (
+      (planPerfil === "basic" ||
+        planPerfil === "professional") &&
+      estado !== "active"
+    ) {
+      planPago = planPerfil;
+    } else if (
+      planPerfil === "free" &&
+      estado === "active" &&
+      planSolicitado
+    ) {
+      planPago = planSolicitado;
+    }
+
+    if (!planPago) {
+      if (
+        (planPerfil === "basic" ||
+          planPerfil === "professional") &&
+        estado === "active"
+      ) {
+        return respuestaError("SUSCRIPCION_YA_ACTIVA", 409);
+      }
+
+      return respuestaError("PLAN_NO_DE_PAGO", 403);
+    }
+
+    const priceId = priceIdParaPlan(planPago);
 
     if (!priceId) {
       return respuestaError("STRIPE_PRECIO_NO_CONFIGURADO", 500);
@@ -101,7 +134,7 @@ export async function POST(request: Request) {
       line_items: [{ price: priceId, quantity: 1 }],
       metadata: {
         firebaseUid: decodedToken.uid,
-        plan,
+        plan: planPago,
       },
       client_reference_id: decodedToken.uid,
       success_url: `${origin}/app?checkout=success`,

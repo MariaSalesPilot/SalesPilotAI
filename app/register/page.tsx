@@ -31,6 +31,8 @@ export default function RegisterPage() {
 
   const [message, setMessage] =
     useState("");
+  const [registroExitoso, setRegistroExitoso] =
+    useState(false);
 
 useEffect(() => {
   // Recuperar el idioma guardado
@@ -72,6 +74,7 @@ useEffect(() => {
 
   setLoading(true);
   setMessage("");
+  setRegistroExitoso(false);
 
   let usuarioCreado: User | null = null;
   let registroCompletado = false;
@@ -132,11 +135,16 @@ useEffect(() => {
     // 6. Cerrar sesión después del registro
     await signOut(auth);
 
-    setMessage(t.registroPendienteConfirmacion);
+    const esPlanDePago =
+      plan === "basic" ||
+      plan === "professional";
 
-    setTimeout(() => {
-      window.location.href = "/login";
-    }, 300000);
+    setMessage(
+      esPlanDePago
+        ? t.registroPendienteConfirmacionPago
+        : t.registroPendienteConfirmacion
+    );
+    setRegistroExitoso(true);
 
     setNombre("");
     setEmpresa("");
@@ -263,6 +271,13 @@ useEffect(() => {
 
             </div>
 
+          {(plan === "basic" ||
+            plan === "professional") && (
+            <p className="text-sm text-amber-200/90 bg-amber-500/10 border border-amber-500/30 rounded-lg p-3 leading-relaxed">
+              {t.registroAvisoPagoDespues}
+            </p>
+          )}
+
           <button
             type="submit"
             disabled={loading}
@@ -287,15 +302,28 @@ useEffect(() => {
 
         </div>
         {message && (
-          <p className="mt-4 text-center">
+          <p className="mt-4 text-center text-sm leading-relaxed">
             {message}
           </p>
         )}
-          {message === t.registroPendienteConfirmacion && (
-            <div className="mt-6 text-center">
+
+        {registroExitoso && (
+            <div className="mt-6 text-center flex flex-col gap-3">
               <button
-                onClick={() => window.location.href = "/"}
-                className="bg-slate-700 hover:bg-slate-600 px-6 py-3 rounded-lg"
+                type="button"
+                onClick={() => {
+                  window.location.href = "/login";
+                }}
+                className="bg-green-600 hover:bg-green-700 px-6 py-3 rounded-lg font-semibold"
+              >
+                {t.registroIrALogin}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  window.location.href = "/";
+                }}
+                className="bg-slate-700 hover:bg-slate-600 px-6 py-3 rounded-lg font-semibold"
               >
                 {t.volverInicio}
               </button>

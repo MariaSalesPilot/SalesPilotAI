@@ -20,6 +20,10 @@ import {
 import Gratis from "../components/Gratis";
 import Basico from "../components/Basico";
 import Profesional from "../components/Profesional";
+import {
+  crearSesionStripeCheckout,
+  mensajeErrorStripeCheckout,
+} from "../../lib/stripe-checkout";
 
 export default function AppPage() {
   const [language, setLanguage] = useState("es");
@@ -35,6 +39,8 @@ export default function AppPage() {
     useState(false);
   const [checkoutMessage, setCheckoutMessage] =
     useState("");
+  const [perfilCargado, setPerfilCargado] =
+    useState(false);
 
   const planUsuario = plan || "free";
   const planDePago =
@@ -128,6 +134,7 @@ export default function AppPage() {
         );
       }
 
+      setPerfilCargado(true);
     }
   );
 }
@@ -144,25 +151,9 @@ export default function AppPage() {
   const t =
     translations[language as keyof typeof translations];
 
-  function mensajeErrorCheckout(codigo: string) {
-    const mapa: Record<string, string> = {
-      NO_AUTORIZADO: t.stripeCheckoutNoAutorizado,
-      SIN_PERFIL: t.stripeCheckoutSinPerfil,
-      SUSCRIPCION_YA_ACTIVA: t.stripeCheckoutYaActiva,
-      PLAN_NO_DE_PAGO: t.stripeCheckoutPlanInvalido,
-      STRIPE_NO_CONFIGURADO: t.stripeCheckoutServidor,
-      STRIPE_PRECIO_NO_CONFIGURADO:
-        t.stripeCheckoutServidor,
-      ERROR_CHECKOUT: t.stripeCheckoutError,
-      ERROR_SERVIDOR: t.stripeCheckoutServidor,
-    };
-
-    return (
-      mapa[codigo] || t.stripeCheckoutError
-    );
-  }
-
-  async function iniciarPagoStripe() {
+  async function iniciarPagoStripe(
+    planCheckout?: "basic" | "professional"
+  ) {
     if (!user || checkoutLoading) {
       return;
     }
@@ -171,35 +162,20 @@ export default function AppPage() {
     setCheckoutMessage("");
 
     try {
-      const token = await user.getIdToken();
+      const resultado =
+        await crearSesionStripeCheckout(
+          user,
+          planCheckout
+        );
 
-      const response = await fetch(
-        "/api/stripe/checkout",
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      const data = await response.json();
-
-      if (
-        data.ok &&
-        typeof data.url === "string"
-      ) {
-        window.location.href = data.url;
-        return;
+      if (!resultado.ok) {
+        setCheckoutMessage(
+          mensajeErrorStripeCheckout(
+            resultado.codigo,
+            t
+          )
+        );
       }
-
-      setCheckoutMessage(
-        mensajeErrorCheckout(
-          typeof data.codigo === "string"
-            ? data.codigo
-            : ""
-        )
-      );
     } catch (error) {
       console.error(
         "Error al iniciar checkout:",
@@ -351,7 +327,11 @@ export default function AppPage() {
 
          {/* Dashboards por Plan */}
 
-            {estadoSuscripcion === "active" ? (
+            {!perfilCargado ? (
+              <p className="mt-10 text-center text-slate-400">
+                {t.stripePerfilCargando}
+              </p>
+            ) : estadoSuscripcion === "active" ? (
               <>
                 {planUsuario === "free" && (
                   <Gratis />
@@ -363,6 +343,50 @@ export default function AppPage() {
 
                 {planUsuario === "professional" && (
                   <Profesional />
+                )}
+
+                {planUsuario === "free" && (
+                  <div className="mt-10 bg-slate-900 border border-green-500/40 rounded-2xl p-8">
+                    <h3 className="text-xl font-bold text-green-400 mb-2">
+                      {t.stripeUpgradeTitulo}
+                    </h3>
+                    <p className="text-slate-300 mb-6 text-sm">
+                      {t.stripeUpgradeDescripcion}
+                    </p>
+                    <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          iniciarPagoStripe("basic")
+                        }
+                        disabled={checkoutLoading}
+                        className="bg-green-600 hover:bg-green-700 disabled:opacity-60 px-6 py-3 rounded-xl font-semibold"
+                      >
+                        {checkoutLoading
+                          ? t.stripeRedirigiendo
+                          : t.stripeUpgradeBasico}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          iniciarPagoStripe(
+                            "professional"
+                          )
+                        }
+                        disabled={checkoutLoading}
+                        className="bg-green-600 hover:bg-green-700 disabled:opacity-60 px-6 py-3 rounded-xl font-semibold"
+                      >
+                        {checkoutLoading
+                          ? t.stripeRedirigiendo
+                          : t.stripeUpgradeProfesional}
+                      </button>
+                    </div>
+                    {checkoutMessage && (
+                      <p className="text-slate-200 mt-4 text-sm text-center">
+                        {checkoutMessage}
+                      </p>
+                    )}
+                  </div>
                 )}
               </>
             ) : (
@@ -387,10 +411,12 @@ export default function AppPage() {
                 )}
 
                 <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                  {planDePago && (
+                  {planDePago ? (
                     <button
                       type="button"
-                      onClick={iniciarPagoStripe}
+                      onClick={() =>
+                        iniciarPagoStripe()
+                      }
                       disabled={
                         checkoutLoading || !user
                       }
@@ -400,6 +426,10 @@ export default function AppPage() {
                         ? t.stripeRedirigiendo
                         : t.stripePagarActivar}
                     </button>
+                  ) : (
+                    <p className="text-sm text-slate-400 mb-2 sm:mb-0">
+                      {t.stripeSinPlanDePago}
+                    </p>
                   )}
 
                   <button

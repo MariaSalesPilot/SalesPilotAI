@@ -215,18 +215,14 @@ export default function Home() {
 
               <div className="relative rounded-2xl overflow-hidden border border-slate-700 bg-black shadow-lg shadow-cyan-500/10">
                 <video
+                  key={demoVideoSrc}
+                  src={demoVideoSrc}
                   className="w-full aspect-video object-cover"
                   controls
                   playsInline
                   preload="metadata"
                   poster={MEDIA.demoPoster}
-                >
-                  <source
-                    key={demoVideoSrc}
-                    src={demoVideoSrc}
-                    type="video/mp4"
-                  />
-                </video>
+                />
 
                 <div className="absolute top-3 left-3 flex items-center gap-2 bg-slate-950/80 backdrop-blur-sm rounded-lg px-2 py-1 border border-slate-600/50">
                   <Image

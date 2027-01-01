@@ -1,34 +1,44 @@
 export const translations = {
   es: {
     title: "SalesPilot AI",
-    subtitle: "Impulsa tu negocio con inteligencia artificial.",
+    subtitle: "Contenido listo para tus redes en minutos.",
     description:
-      "Crea contenido, campañas, vídeos promocionales y calendarios inteligentes desde una única plataforma.",
+      "Describe tu negocio y recibe publicaciones, campañas y ideas de calendario listas para copiar y publicar. Menos tiempo escribiendo, más tiempo vendiendo.",
 
-    contenido: "Generador de Contenido",
+    homeNavPlanes: "Planes y precios",
+    homeCtaProbarGratis: "Probar gratis",
+    homeVideoTitulo: "Mira cómo funciona",
+    homeVideoDescripcion:
+      "En pocos minutos verás cómo pasar de una idea a textos listos para Instagram, Facebook y WhatsApp.",
+    homePromoTitulo: "Tu marketing, más simple",
+    homePromoDescripcion:
+      "Pensado para autónomos y pymes que quieren verse profesionales en redes sin contratar una agencia.",
+    homeFuncionesTitulo: "Todo lo que puedes publicar",
+
+    contenido: "Publicaciones listas",
     campanas: "Campañas",
-    videos: "Video Marketing",
-    calendario: "Calendario Inteligente",
+    videos: "Vídeos y guiones",
+    calendario: "Calendario semanal",
 
-    contenidoDesc: "Publicaciones para redes sociales.",
-    campanasDesc: "Estrategias para captar más clientes.",
-    videosDesc: "Vídeos promocionales para tus redes sociales.",
-    calendarioDesc: "Publicaciones automáticas para toda la semana.",
+    contenidoDesc: "Textos listos para publicar hoy en tus redes.",
+    campanasDesc: "Plan de varios días para atraer clientes.",
+    videosDesc: "Guiones y textos para promocionar tu negocio.",
+    calendarioDesc: "Ideas para cada día de la semana, sin empezar de cero.",
 
     howItWorks: "¿Cómo funciona?",
-    how1: "1. Describe tu negocio",
-    how2: "2. Selecciona tu objetivo",
-    how3: "3. Genera contenido",
+    how1: "1. Cuéntanos qué vendes",
+    how2: "2. Elige el objetivo (más clientes, visibilidad…)",
+    how3: "3. Copia el contenido y publícalo",
 
     benefits: "Beneficios",
-    benefit1: "Más visibilidad",
-    benefit2: "Más clientes",
-    benefit3: "Menos tiempo invertido",
+    benefit1: "Publicas más seguido",
+    benefit2: "Mensaje claro para tus clientes",
+    benefit3: "Ahorras horas cada semana",
 
     whySalesPilot: "¿Por qué SalesPilot AI?",
-    why1: "Marketing simplificado",
-    why2: "Contenido profesional",
-    why3: "Impulsado por IA",
+    why1: "Resultados en minutos, no en días",
+    why2: "Textos adaptados a tu negocio",
+    why3: "Una sola herramienta para toda la semana",
 
     generadorTitulo: "Generador de Contenido",
     empresa: "Nombre de la empresa",
@@ -472,32 +482,44 @@ generandoConIA: "🤖 Generando contenido...",
 
   de: {
     title: "SalesPilot AI",
-    subtitle: "Bringen Sie Ihr Unternehmen mit künstlicher Intelligenz voran.",
-    description: "Erstellen Sie Inhalte, Kampagnen, Werbevideos und intelligente Inhaltspläne auf einer einzigen Plattform.",
+    subtitle: "Fertige Inhalte für Ihre Kanäle – in Minuten.",
+    description:
+      "Beschreiben Sie Ihr Geschäft und erhalten Sie Beiträge, Kampagnen und Kalenderideen zum Kopieren und Veröffentlichen. Weniger Schreiben, mehr verkaufen.",
 
-    contenido: "Content Generator",
+    homeNavPlanes: "Tarife & Preise",
+    homeCtaProbarGratis: "Kostenlos testen",
+    homeVideoTitulo: "So funktioniert es",
+    homeVideoDescripcion:
+      "In wenigen Minuten sehen Sie, wie aus einer Idee fertige Texte für Instagram, Facebook und WhatsApp werden.",
+    homePromoTitulo: "Ihr Marketing, einfacher",
+    homePromoDescripcion:
+      "Für Selbstständige und KMU, die professionell auftreten möchten – ohne Agentur.",
+    homeFuncionesTitulo: "Alles, was Sie veröffentlichen können",
+
+    contenido: "Fertige Beiträge",
     campanas: "Kampagnen",
-    videos: "Video Marketing",
-    calendario: "Intelligenter Kalender",
+    videos: "Videos & Skripte",
+    calendario: "Wochenkalender",
 
-    contenidoDesc: "Beiträge für soziale Netzwerke.",
-    campanasDesc: "Strategien zur Gewinnung neuer Kunden.",
-    videosDesc: "Werbevideos für soziale Netzwerke.",
-    calendarioDesc: "Automatische Veröffentlichungen für die ganze Woche.",
+    contenidoDesc: "Texte, die Sie heute posten können.",
+    campanasDesc: "Mehrtägiger Plan für mehr Kunden.",
+    videosDesc: "Skripte und Texte für Ihre Werbung.",
+    calendarioDesc: "Ideen für jeden Wochentag – ohne leere Seite.",
+
     howItWorks: "Wie funktioniert es?",
-    how1: "1. Beschreiben Sie Ihr Unternehmen",
-    how2: "2. Wählen Sie Ihr Ziel",
-    how3: "3. Inhalte generieren",
+    how1: "1. Erzählen Sie, was Sie anbieten",
+    how2: "2. Wählen Sie Ihr Ziel (Kunden, Sichtbarkeit…)",
+    how3: "3. Text kopieren und veröffentlichen",
 
     benefits: "Vorteile",
-    benefit1: "Mehr Sichtbarkeit",
-    benefit2: "Mehr Kunden",
-    benefit3: "Weniger Zeitaufwand",
+    benefit1: "Sie posten regelmäßiger",
+    benefit2: "Klare Botschaft für Kunden",
+    benefit3: "Stunden weniger pro Woche",
 
     whySalesPilot: "Warum SalesPilot AI?",
-    why1: "Vereinfachtes Marketing",
-    why2: "Professionelle Inhalte",
-    why3: "KI-gestützt",
+    why1: "Ergebnisse in Minuten, nicht in Tagen",
+    why2: "Texte passend zu Ihrem Geschäft",
+    why3: "Eine Plattform für die ganze Woche",
 
     generadorTitulo: "Content Generator",
     empresa: "Firmenname",
@@ -931,33 +953,44 @@ generandoConIA: "🤖 Inhalt wird erstellt...",
 
   en: {
     title: "SalesPilot AI",
-    subtitle: "Boost your business with artificial intelligence.",
+    subtitle: "Ready-to-post content in minutes.",
     description:
-      "Create content, campaigns, promotional videos and smart content calendars from one platform.",
+      "Describe your business and get posts, campaigns, and calendar ideas ready to copy and publish. Less writing, more selling.",
 
-    contenido: "Content Generator",
+    homeNavPlanes: "Plans & pricing",
+    homeCtaProbarGratis: "Try for free",
+    homeVideoTitulo: "See how it works",
+    homeVideoDescripcion:
+      "In a few minutes you'll see how to go from an idea to ready texts for Instagram, Facebook, and WhatsApp.",
+    homePromoTitulo: "Simpler marketing",
+    homePromoDescripcion:
+      "Built for freelancers and small businesses who want to look professional online—without an agency.",
+    homeFuncionesTitulo: "Everything you can publish",
+
+    contenido: "Ready posts",
     campanas: "Campaigns",
-    videos: "Video Marketing",
-    calendario: "Smart Calendar",
+    videos: "Videos & scripts",
+    calendario: "Weekly calendar",
 
-    contenidoDesc: "Posts for social media.",
-    campanasDesc: "Strategies to attract more customers.",
-    videosDesc: "Promotional videos for social media.",
-    calendarioDesc: "Automatic posts for the entire week.",
+    contenidoDesc: "Copy-ready texts you can post today.",
+    campanasDesc: "Multi-day plan to attract customers.",
+    videosDesc: "Scripts and copy to promote your business.",
+    calendarioDesc: "Ideas for each day—no blank page.",
+
     howItWorks: "How does it work?",
-    how1: "1. Describe your business",
-    how2: "2. Select your goal",
-    how3: "3. Generate content",
+    how1: "1. Tell us what you sell",
+    how2: "2. Pick your goal (customers, visibility…)",
+    how3: "3. Copy the content and publish",
 
     benefits: "Benefits",
-    benefit1: "More visibility",
-    benefit2: "More customers",
-    benefit3: "Less time invested",
+    benefit1: "You post more consistently",
+    benefit2: "Clear message for customers",
+    benefit3: "Save hours every week",
 
     whySalesPilot: "Why SalesPilot AI?",
-    why1: "Simplified marketing",
-    why2: "Professional content",
-    why3: "Powered by AI",
+    why1: "Results in minutes, not days",
+    why2: "Copy tailored to your business",
+    why3: "One tool for the whole week",
 
     generadorTitulo: "Content Generator",
     empresa: "Company name",

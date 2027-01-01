@@ -136,6 +136,12 @@ export async function POST(request: Request) {
         firebaseUid: decodedToken.uid,
         plan: planPago,
       },
+      subscription_data: {
+        metadata: {
+          firebaseUid: decodedToken.uid,
+          plan: planPago,
+        },
+      },
       client_reference_id: decodedToken.uid,
       success_url: `${origin}/app?checkout=success`,
       cancel_url: `${origin}/app?checkout=cancel`,
